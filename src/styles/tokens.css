@@ -1,0 +1,422 @@
+/* ============================================================
+   GLITCH — design tokens, reset, base typography, utilities
+   ============================================================ */
+
+:root {
+  /* Core palette — see product spec */
+  --bg: #08090d;
+  --surface: #11131b;
+  --surface-elevated: #191d29;
+  --primary: #a855f7;
+  --secondary: #38d9ff;
+  --accent: #c7ff4a;
+  --danger: #ff526b;
+  --text: #f4f2fa;
+  --muted: #9295a5;
+
+  /* Derived surfaces & lines */
+  --bg-deep: #05060a;
+  --surface-soft: #0d0f16;
+  --line: rgba(244, 242, 250, 0.09);
+  --line-strong: rgba(244, 242, 250, 0.16);
+  --line-violet: rgba(168, 85, 247, 0.32);
+  --line-cyan: rgba(56, 217, 255, 0.28);
+  --primary-soft: rgba(168, 85, 247, 0.14);
+  --secondary-soft: rgba(56, 217, 255, 0.12);
+  --accent-soft: rgba(199, 255, 74, 0.12);
+  --danger-soft: rgba(255, 82, 107, 0.12);
+
+  /* Type */
+  --font-display: "Space Grotesk", "Trebuchet MS", sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
+
+  /* Geometry */
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --cut: 10px;
+  --header-h: 76px;
+  --page-max: 1360px;
+  --gutter: clamp(20px, 4vw, 48px);
+
+  /* Elevation */
+  --shadow-lg: 0 30px 80px -24px rgba(0, 0, 0, 0.85);
+  --shadow-violet: 0 18px 60px -22px rgba(168, 85, 247, 0.55);
+  --shadow-cyan: 0 18px 50px -26px rgba(56, 217, 255, 0.5);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --fast: 140ms;
+  --med: 260ms;
+
+  color-scheme: dark;
+}
+
+/* ------------------------------------------------------------ Reset */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: rgba(168, 85, 247, 0.45) #08090d;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+body.is-locked {
+  overflow: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+canvas {
+  display: block;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 0;
+}
+
+::selection {
+  background: var(--primary);
+  color: #08090d;
+}
+
+:focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ------------------------------------------------------------ Type helpers */
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.eyebrow::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  flex: none;
+}
+
+.eyebrow--primary::before {
+  background: var(--primary);
+  box-shadow: 0 0 10px var(--primary);
+}
+
+.eyebrow--muted::before {
+  background: var(--muted);
+  box-shadow: none;
+}
+
+.h-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+
+.h-section {
+  font-size: clamp(24px, 2.6vw, 34px);
+  text-transform: uppercase;
+  letter-spacing: -0.035em;
+}
+
+.text-muted {
+  color: var(--muted);
+}
+
+.text-accent {
+  color: var(--accent);
+}
+
+.text-primary {
+  color: var(--primary);
+}
+
+.text-secondary {
+  color: var(--secondary);
+}
+
+.text-danger {
+  color: var(--danger);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* ------------------------------------------------------------ Layout primitives */
+
+.app {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+}
+
+.app__main {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  width: 100%;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: calc(var(--header-h) + clamp(24px, 4vw, 46px)) var(--gutter) 80px;
+}
+
+.app__main--flush {
+  padding-top: var(--header-h);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.section {
+  margin-top: clamp(48px, 7vw, 88px);
+}
+
+.section__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.section__head-main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.section__head-aside {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex: none;
+  padding-bottom: 4px;
+}
+
+.section-grid {
+  display: grid;
+  gap: 18px;
+}
+
+/* ------------------------------------------------------------ Background */
+
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  background:
+    radial-gradient(900px 640px at 78% -8%, rgba(56, 217, 255, 0.09), transparent 62%),
+    radial-gradient(1000px 700px at 8% 0%, rgba(168, 85, 247, 0.13), transparent 65%),
+    radial-gradient(1000px 800px at 50% 110%, rgba(168, 85, 247, 0.06), transparent 70%),
+    var(--bg);
+}
+
+.ambient__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(244, 242, 250, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(244, 242, 250, 0.028) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 90% 65% at 50% 0%, #000 25%, transparent 78%);
+}
+
+.ambient__scan {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 3px,
+    rgba(0, 0, 0, 0.16) 3px 4px
+  );
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.ambient__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.7;
+}
+
+/* ------------------------------------------------------------ Page chrome */
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+
+.page-head__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 720px;
+}
+
+.page-head h1 {
+  font-size: clamp(38px, 4.6vw, 62px);
+  text-transform: uppercase;
+}
+
+.page-head p {
+  color: var(--muted);
+  font-size: 15px;
+  max-width: 580px;
+}
+
+.page-head__aside {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ------------------------------------------------------------ Reduced motion */
+
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-reduced-motion="false"]) *,
+  html:not([data-reduced-motion="false"]) *::before,
+  html:not([data-reduced-motion="false"]) *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
