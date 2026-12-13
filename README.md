@@ -5,7 +5,7 @@
 ## 🎮 Features
 
 | Feature | Status |
-|---------|--------|
+| --------- | -------- |
 | **SHIFT** — Gravity-bending physics puzzle (4 chambers) | ✅ Playable |
 | **Launcher** — Home, Library, Profile, Settings pages | ✅ Complete |
 | **Design System** — #08090D, violet #A855F7, cyan #38D9FF, lime #C7FF4A | ✅ Styled |
@@ -82,6 +82,7 @@ All game progress, settings, and achievements are saved to localStorage under th
 ## 🎯 SHIFT Gameplay
 
 **Controls (Keyboard):**
+
 - **W/A/S/D** — Move (direction depends on current gravity)
 - **Space** — Jump
 - **Q** — Cycle gravity (0→1→2→3)
@@ -89,6 +90,7 @@ All game progress, settings, and achievements are saved to localStorage under th
 - **R** — Restart chamber
 
 **Gravity States:**
+
 - **0** — Down (-Y), move forward is W=-Z
 - **1** — Left (-X), move forward is W=+Y (climb)
 - **2** — Up (+Y), move forward is W=+Z (fall)
@@ -99,7 +101,7 @@ All game progress, settings, and achievements are saved to localStorage under th
 ## 🏆 Achievements
 
 | Achievement | Unlock Condition |
-|-------------|------------------|
+| ------------- | ------------------ |
 | **FIRST_CONTACT** | Clear your first SHIFT chamber |
 | **GRAVITY_BREAKER** | Shift gravity for the first time |
 | **CLEAN_SIGNAL** | Clear a chamber without dying |
@@ -114,6 +116,7 @@ All game progress, settings, and achievements are saved to localStorage under th
 ## 🛡 GitHub Actions
 
 The `.github/workflows/deploy.yml` workflow:
+
 1. Checks out the repository
 2. Installs Node.js 20
 3. Runs `npm ci` and `npm run typecheck`
