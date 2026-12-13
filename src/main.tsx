@@ -6,6 +6,10 @@ import "./styles/tokens.css";
 import "./styles/components.css";
 import "./styles/pages.css";
 
+// GitHub Pages serves this project under the case-sensitive "/GLITCH/" path,
+// which Vite exposes as BASE_URL. Strip the trailing slash for React Router.
+const basename = import.meta.env.BASE_URL.replace(/\/$/, "") || undefined;
+
 const container = document.getElementById("root");
 
 if (!container) {
@@ -14,7 +18,7 @@ if (!container) {
 
 createRoot(container).render(
   <StrictMode>
-    <BrowserRouter>
+    <BrowserRouter basename={basename}>
       <App />
     </BrowserRouter>
   </StrictMode>,

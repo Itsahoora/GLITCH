@@ -64,9 +64,9 @@ lib/                # Helpers (achievements, format, etc.)
 
 ## 🌐 GitHub Pages Deployment
 
-This project is configured for GitHub Pages deployment at `username.github.io/glitch/`.
+This project is configured for GitHub Pages deployment at `username.github.io/GLITCH/`.
 
-The Vite config sets `base: "/glitch/"` so asset paths are correct after deployment.
+The Vite config sets `base: "/GLITCH/"` so asset paths are correct after deployment.
 
 A GitHub Actions workflow `.github/workflows/deploy.yml` handles automatic deployment on push to `main` or `master`.
 
@@ -109,7 +109,7 @@ All game progress, settings, and achievements are saved to localStorage under th
 
 ## 📦 Build Artifacts
 
-- `dist/index.html` — HTML with `/glitch/` base prefix
+- `dist/index.html` — HTML with `/GLITCH/` base prefix
 - `dist/assets/` — JS and CSS bundles with content hashes
 - `dist/favicon.svg` — Project favicon
 
@@ -118,11 +118,11 @@ All game progress, settings, and achievements are saved to localStorage under th
 The `.github/workflows/deploy.yml` workflow:
 
 1. Checks out the repository
-2. Installs Node.js 20
+2. Installs Node.js 22
 3. Runs `npm ci` and `npm run typecheck`
 4. Builds with `npm run build`
 5. Uploads `dist/` as a GitHub Pages artifact
-6. Deploys to `github.io/glitch/`
+6. Deploys to `github.io/GLITCH/`
 
 ## 📜 License
 
