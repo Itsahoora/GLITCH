@@ -1,22 +1,55 @@
-import { ArrowLeft, ArrowRight, Check, Lock, Sparkles, Timer } from "lucide-react";
+import React from "react";
+import { ArrowLeft, ArrowRight, Check, Lock, Sparkles, Timer, Target, Zap, Layers, HeartPulse, Heart, FlipHorizontal2, Compass } from "lucide-react";
 import type { ShiftLevel } from "../levels/types";
 import { SHIFT_LEVELS } from "../levels/levels";
 import { usePlayerStore } from "@/store/playerStore";
 import { formatClock } from "@/lib/format";
+import { getAvailableDifficulties, getGameModeDef, type GameMode, type Difficulty } from "../types/gameModes";
 
 interface BriefingScreenProps {
   level: ShiftLevel;
+  mode: GameMode;
+  difficulty: Difficulty;
   onSelect: (index: number) => void;
   onStart: () => void;
   onExit: () => void;
 }
 
-export function BriefingScreen({ level, onSelect, onStart, onExit }: BriefingScreenProps) {
-  const completedLevels = usePlayerStore((state) => state.shift.completedLevels);
-  const bestTimes = usePlayerStore((state) => state.shift.bestTimes);
-  const furthestUnlocked = usePlayerStore((state) => state.shift.furthestUnlocked);
-  const best = bestTimes[level.id];
-  const cleared = completedLevels.includes(level.id);
+const MODE_ICONS: Record<GameMode, typeof Timer> = {
+  campaign: Layers,
+  "time-attack": Timer,
+  precision: Target,
+  chaos: Zap,
+  survival: HeartPulse,
+  speedrun: Timer,
+  "one-life": Heart,
+  mirror: FlipHorizontal2,
+  exploration: Compass,
+};
+
+const MODE_NAMES: Record<GameMode, string> = {
+  campaign: "CAMPAIGN",
+  "time-attack": "TIME ATTACK",
+  precision: "PRECISION",
+  chaos: "CHAOS",
+  survival: "SURVIVAL",
+  speedrun: "SPEEDRUN",
+  "one-life": "ONE LIFE",
+  mirror: "MIRROR",
+  exploration: "EXPLORATION",
+};
+
+export function BriefingScreen({ level, mode, difficulty, onSelect, onStart, onExit }: BriefingScreenProps) {
+  const modeProgress = usePlayerStore((state) => state.shift.modes[mode]);
+  const difficultyBestTimes = usePlayerStore((state) => state.shift.difficultyBestTimes[difficulty]);
+  const furthestModeUnlocked = modeProgress?.furthestUnlocked ?? 0;
+  const best = modeProgress?.bestTimes[level.id];
+  const diffBest = difficultyBestTimes[level.id];
+  const cleared = modeProgress?.completedLevels.includes(level.id) ?? false;
+  const medal = modeProgress?.medals[level.id];
+  const score = modeProgress?.bestScores[level.id];
+  const modeDef = getGameModeDef(mode);
+  const availableDifficulties = getAvailableDifficulties(mode);
 
   return (
     <div className="shift-overlay shift-overlay--briefing" role="dialog" aria-modal="true" aria-labelledby="shift-briefing-title">
@@ -25,24 +58,32 @@ export function BriefingScreen({ level, onSelect, onStart, onExit }: BriefingScr
       <div className="shift-card shift-card--briefing">
         <div className="shift-card__top">
           <span className="mono text-primary">
-            GLITCH // SHIFT // SIMULATION BUILD 0.1
+            GLITCH // SHIFT // {MODE_NAMES[mode]} // {difficulty.toUpperCase()}
           </span>
-          <button type="button" className="shift-icon-btn" onClick={onExit} aria-label="Leave SHIFT and return to library">
+          <button type="button" className="shift-icon-btn" onClick={onExit} aria-label="Change difficulty">
             <ArrowLeft aria-hidden="true" />
           </button>
         </div>
 
         <div className="shift-briefing__grid">
           <div className="shift-briefing__main">
-            <span className="shift-briefing__index mono">
-              CHAMBER {String(level.index + 1).padStart(2, "0")} / {String(SHIFT_LEVELS.length).padStart(2, "0")}
-            </span>
+            <div className="shift-briefing__header">
+              <span className="shift-briefing__index mono">
+                CHAMBER {String(level.index + 1).padStart(2, "0")} / {String(SHIFT_LEVELS.length).padStart(2, "0")}
+              </span>
 
-            <h2 id="shift-briefing-title" className="shift-card__title shift-card__title--briefing">
-              {level.name}
-            </h2>
+              <h2 id="shift-briefing-title" className="shift-card__title shift-card__title--briefing">
+                {level.name}
+              </h2>
 
-            <span className="shift-briefing__codename mono">{level.codename}</span>
+              <span className="shift-briefing__codename mono">{level.codename}</span>
+
+              <div className="shift-briefing__mode-badge" style={{ "--accent-color": `var(--${getModeAccent(mode)})` } as React.CSSProperties}>
+                {React.createElement(MODE_ICONS[mode], { "aria-hidden": "true" })}
+                <span className="mono">{MODE_NAMES[mode]}</span>
+                <span className="mono text-muted">{difficulty}</span>
+              </div>
+            </div>
 
             <p className="shift-card__copy">{level.brief}</p>
 
@@ -66,11 +107,24 @@ export function BriefingScreen({ level, onSelect, onStart, onExit }: BriefingScr
               <div>
                 <dt className="mono">
                   <Timer aria-hidden="true" />
-                  Best time
+                  Best ({difficulty})
                 </dt>
-                <dd>{best && best > 0 ? formatClock(best) : "—"}</dd>
+                <dd>{diffBest && diffBest > 0 ? formatClock(diffBest) : best && best > 0 ? formatClock(best) : "—"}</dd>
               </div>
             </dl>
+
+            {score && mode !== "campaign" && (
+              <div className="shift-briefing__score">
+                <span className="mono">Best Score</span>
+                <span className="mono text-accent">{score.toLocaleString()}</span>
+              </div>
+            )}
+
+            {medal && medal !== "none" && (
+              <div className={`shift-medal shift-medal--${medal}`}>
+                <span className="mono">Medal: {medal.toUpperCase()}</span>
+              </div>
+            )}
 
             <div className="shift-card__actions">
               <button type="button" className="btn btn--primary btn--lg" onClick={onStart} autoFocus>
@@ -79,7 +133,7 @@ export function BriefingScreen({ level, onSelect, onStart, onExit }: BriefingScr
               </button>
               <button type="button" className="btn btn--quiet" onClick={onExit}>
                 <ArrowLeft aria-hidden="true" />
-                Back to library
+                Change difficulty
               </button>
             </div>
 
@@ -119,9 +173,11 @@ export function BriefingScreen({ level, onSelect, onStart, onExit }: BriefingScr
 
             <div className="shift-briefing__list">
               {SHIFT_LEVELS.map((entry) => {
-                const unlocked = entry.index <= furthestUnlocked;
-                const done = completedLevels.includes(entry.id);
-                const entryBest = bestTimes[entry.id];
+                const unlocked = entry.index <= furthestModeUnlocked;
+                const done = modeProgress?.completedLevels.includes(entry.id) ?? false;
+                const entryBest = modeProgress?.bestTimes[entry.id];
+                const entryMedal = modeProgress?.medals[entry.id];
+                const entryStars = modeProgress?.stars?.[entry.id];
 
                 return (
                   <button
@@ -148,7 +204,11 @@ export function BriefingScreen({ level, onSelect, onStart, onExit }: BriefingScr
                         </>
                       ) : done ? (
                         entryBest && entryBest > 0 ? (
-                          formatClock(entryBest)
+                          <>
+                            {formatClock(entryBest)}
+                            {entryMedal && entryMedal !== "none" && <span className="text-accent"> • {entryMedal}</span>}
+                            {entryStars ? <span className="text-accent"> • {entryStars}/3</span> : null}
+                          </>
                         ) : (
                           <>
                             <Check aria-hidden="true" />
@@ -167,15 +227,50 @@ export function BriefingScreen({ level, onSelect, onStart, onExit }: BriefingScr
             </div>
 
             <div className="shift-briefing__aside-note">
-              <span className="mono text-accent">Milestone 01</span>
+              <span className="mono text-accent">Mode: {MODE_NAMES[mode]}</span>
               <p>
-                Four test chambers are wired end to end. Clear one chamber to unlock the next. This is a vertical slice,
-                not a fake storefront.
+                {mode === "campaign" && "Clear chambers sequentially to unlock the next. Progress tracked globally."}
+                {mode === "time-attack" && "Race the clock. Best times saved per difficulty. Par time: 60s."}
+                {mode === "precision" && "Deaths count against you. Earn gold/silver/bronze medals for clean runs."}
+                {mode === "chaos" && "Dynamic modifiers each run. Adapt to gravity locks, moving platforms, and more."}
+                {mode === "survival" && "Stay alive while hazards intensify. Reach the survival target, then use the exit."}
+                {mode === "speedrun" && "Clear all 12 chambers on one continuous clock. Your complete-run best is tracked separately."}
+                {mode === "one-life" && "Any reset terminates the run. Checkpoints are disabled, so every gravity shift matters."}
+                {mode === "mirror" && "Horizontal movement and gravity selection are mirrored. Relearn each route through the reflected axis."}
+                {mode === "exploration" && "The portal remains sealed until every fragment in the chamber is collected."}
               </p>
+              <div className="shift-briefing__mode-rules">
+                <div>
+                  <span className="mono">Objective</span>
+                  <p>{modeDef.objective}</p>
+                </div>
+                <div>
+                  <span className="mono">Special rule</span>
+                  <p>{modeDef.rule}</p>
+                </div>
+                <div>
+                  <span className="mono">Available difficulties</span>
+                  <p>{availableDifficulties.map((entry) => entry.toUpperCase()).join(" / ")}</p>
+                </div>
+              </div>
             </div>
           </aside>
         </div>
       </div>
     </div>
   );
+}
+
+function getModeAccent(mode: GameMode): "violet" | "cyan" | "lime" | "danger" {
+  switch (mode) {
+    case "campaign": return "violet";
+    case "time-attack": return "cyan";
+    case "precision": return "lime";
+    case "chaos": return "danger";
+    case "survival": return "danger";
+    case "speedrun": return "cyan";
+    case "one-life": return "danger";
+    case "mirror": return "violet";
+    case "exploration": return "lime";
+  }
 }

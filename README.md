@@ -2,7 +2,7 @@
 
 ### BREAK THE RULES OF REALITY
 
-**GLITCH** is an experimental browser gaming platform where physical rules are systems to bend, break, and master. It combines a cyberpunk game launcher with a growing collection of original, physics-driven puzzle experiences.
+**GLITCH** is an experimental browser gaming platform where reality's rules are systems to bend, break, and master. It combines a cyberpunk launcher with original puzzle and arcade games.
 
 [![Deploy GLITCH](https://github.com/Itsahoora/GLITCH/actions/workflows/deploy.yml/badge.svg)](https://github.com/Itsahoora/GLITCH/actions/workflows/deploy.yml)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)](https://react.dev/)
@@ -14,10 +14,8 @@
 
 **Live demo:** [Itsahoora.github.io/GLITCH](https://itsahoora.github.io/GLITCH/)
 
-```text
 GLITCH is a local-first web experience.
 No account, server, or API key is required.
-```
 
 ## SHIFT
 
@@ -32,7 +30,6 @@ Rewrite the chamber. Rotate gravity in four directions, walk across walls and ce
 | Vertigo | The Climb | Navigate a vertical ion-field corridor |
 | Event Horizon | Final Inversion | Combine every movement system |
 
-### Controls
 
 | Action | Keyboard | Touch |
 | --- | --- | --- |
@@ -49,19 +46,43 @@ Down  ->  Left  ->  Up  ->  Right  ->  Down
   0         1        2         3
 ```
 
-## Experiment Roadmap
+## Games
 
-| Experiment | Status | Concept |
+| Game | Status | Modes |
 | --- | --- | --- |
-| **SHIFT** | `PLAYABLE` | Four-chamber gravity physics puzzle |
-| **REWIND** | `IN DESIGN` | Movement and timeline-state puzzles |
-| **GLITCH RUN** | `IN DESIGN` | Procedural three-lane arcade runner |
+| **SHIFT** | `PLAYABLE` | Campaign, Time Attack, Precision, Chaos, Survival, Speedrun, One Life, Mirror, Exploration |
+| **REWIND** | `PLAYABLE · EXPERIMENTAL` | Campaign, Time Trial, Echo Challenge |
+| **GLITCH RUN** | `PLAYABLE · EXPERIMENTAL` | Endless, Distance Challenge, Daily Run, Hardcore |
+
+REWIND and GLITCH RUN are playable experimental builds. Their mechanics and content may change as they are tested and refined.
+
+### REWIND — Experimental
+
+Solve eight authored rooms by recording movement, rewinding time, and deploying deterministic echoes. Rooms combine pressure plates, switches, doors, moving platforms, hazards, checkpoints, and data fragments.
+
+| Action | Keyboard | Touch |
+| --- | --- | --- |
+| Move | `A` `D` | On-screen directional controls |
+| Jump | `Space` | On-screen jump |
+| Rewind | Hold `R` | On-screen rewind |
+| Deploy echo | `E` | On-screen echo control |
+
+### GLITCH RUN — Experimental
+
+Race across a seeded three-lane track. Change lanes, jump, and slide to avoid validated obstacle patterns, collect fragments, and react to telegraphed reality glitches.
+
+| Action | Keyboard | Touch |
+| --- | --- | --- |
+| Change lane | `A` `D` | On-screen lane controls |
+| Jump | `W` or `Space` | On-screen jump |
+| Slide | `S` | On-screen slide |
+| Pause | Pause button | Pause button |
 
 ## Platform Features
 
 - Local player profile and recent-game history
 - Zod-validated versioned saves
-- Four-chamber SHIFT campaign with checkpoints
+- 12-chamber SHIFT campaign with checkpoints
 - Per-chamber best times and clean-clear tracking
 - Data fragments and achievement progression
 - Pause, restart, result, and chamber-selection screens
@@ -108,6 +129,7 @@ Open the local URL printed by Vite, typically `http://localhost:5173/GLITCH/`.
 | Command | Description |
 | --- | --- |
 | `npm run dev` | Start the Vite development server |
+| `npm test` | Run deterministic gameplay-engine tests |
 | `npm run typecheck` | Run the TypeScript project typecheck |
 | `npm run build` | Typecheck and create the production bundle |
 | `npm run preview` | Preview the production build locally |
@@ -115,18 +137,22 @@ Open the local URL printed by Vite, typically `http://localhost:5173/GLITCH/`.
 ## Project Structure
 
 ```text
-src/
-├── app/          Application shell and route configuration
-├── components/   Shared layout, UI, cards, and effects
-├── games/
-│   └── shift/    SHIFT game, levels, systems, components, and styles
-├── hooks/        Browser and launch hooks
-├── lib/          Achievements and formatting utilities
-├── pages/        Home, Library, Profile, and Settings screens
-├── services/     Audio and other runtime services
-├── store/        Zustand persistence and application state
-├── styles/       Global tokens and component styles
-└── types/        Shared game and player types
+.
+├── src/
+│   ├── app/          Application shell and route configuration
+│   ├── components/   Shared layout, UI, cards, and effects
+│   ├── games/
+│   │   ├── glitch-run/  GLITCH RUN engine, generator, renderer, and UI
+│   │   ├── rewind/      REWIND engine, rooms, renderer, and UI
+│   │   └── shift/       SHIFT game, levels, systems, components, and styles
+│   ├── hooks/        Browser and launch hooks
+│   ├── lib/          Achievements and formatting utilities
+│   ├── pages/        Home, Library, Profile, and Settings screens
+│   ├── services/     Audio and other runtime services
+│   ├── store/        Zustand persistence and application state
+│   ├── styles/       Global tokens and component styles
+│   └── types/        Shared game and player types
+└── tests/            Deterministic gameplay-engine tests
 ```
 
 ## Persistence

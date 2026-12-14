@@ -94,7 +94,7 @@ export function SettingsPage() {
               </div>
               <div className="data-list__row">
                 <span>Save format</span>
-                <b>PLAYER v2 / SETTINGS v1</b>
+                <b>PLAYER v6 / SETTINGS v1</b>
               </div>
             </div>
 
@@ -158,19 +158,18 @@ export function SettingsPage() {
           <section className="panel" aria-labelledby="about-heading">
             <div className="panel__heading">
               <h3 id="about-heading">About GLITCH</h3>
-              <span className="mono">v0.1.0</span>
+              <span className="mono">v0.2.0-rc.1</span>
             </div>
             <div className="about-list">
               <div className="about-list__row">
                 <Info aria-hidden="true" />
                 <span>
-                  GLITCH is an experimental browser arcade. Milestone 01 ships the launcher, a local profile, and
-                  the playable SHIFT prototype.
+                  GLITCH is an experimental browser arcade with three independent games: SHIFT, REWIND, and GLITCH RUN.
                 </span>
               </div>
               <div className="about-list__row">
                 <HardDrive aria-hidden="true" />
-                <span>React 19 · Three.js · React Three Fiber 9 · Rapier physics · Zustand · Zod.</span>
+                <span>React 19 · Three.js / Rapier · Canvas 2D · Zustand · Zod.</span>
               </div>
               <div className="about-list__row">
                 <Database aria-hidden="true" />

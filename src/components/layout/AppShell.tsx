@@ -14,7 +14,7 @@ function SiteFooter() {
             System online
           </span>
           <span>GLITCH // EXPERIMENTAL ARCADE</span>
-          <span>BUILD 0.1.0 — MILESTONE 01</span>
+          <span>BUILD 0.2.0-rc.1 — RELEASE CANDIDATE 1</span>
         </div>
         <div className="site-footer__meta">
           <span>

@@ -22,7 +22,7 @@ export interface AchievementDef {
   evaluate: (data: PlayerData) => boolean;
 }
 
-const SHIFT_CHAMBER_COUNT = 4;
+const SHIFT_CHAMBER_COUNT = 12;
 
 export const ACHIEVEMENTS: AchievementDef[] = [
   {
@@ -73,7 +73,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   {
     id: "PARALLAX",
     name: "Parallax",
-    description: "Clear all four SHIFT chambers.",
+    description: "Clear all 12 SHIFT chambers.",
     hint: "The full inversion protocol.",
     icon: "layers",
     rarity: "legendary",
@@ -83,7 +83,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     id: "TIME_TRAVELER",
     name: "Time Traveler",
     description: "Complete a REWIND level.",
-    hint: "Requires REWIND — in development.",
+    hint: "Complete any REWIND room.",
     icon: "timer",
     rarity: "legendary",
     evaluate: (data) => data.rewind.completedLevels.length >= 1,
@@ -92,7 +92,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     id: "UNSTOPPABLE",
     name: "Unstoppable",
     description: "Set a GLITCH RUN distance record.",
-    hint: "Requires GLITCH RUN — in development.",
+    hint: "Finish a run in any mode.",
     icon: "gauge",
     rarity: "legendary",
     evaluate: (data) => data.glitchRun.bestDistance >= 1,

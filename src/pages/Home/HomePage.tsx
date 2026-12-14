@@ -74,7 +74,7 @@ export function HomePage() {
         <StatCard
           label="Chambers cleared"
           value={formatCount(stats.chambersCleared)}
-          note={`${shiftProgress.completedLevels.length} of 4 unique chambers`}
+          note={`${shiftProgress.completedLevels.length} of 12 unique chambers`}
           icon={Layers}
           accent="violet"
         />
@@ -143,7 +143,7 @@ export function HomePage() {
                       <span className="recent-row__meta">
                         {formatRelativeTime(entry.at)} · {game.content}
                         {game.id === "shift"
-                          ? ` · ${shiftProgress.completedLevels.length}/4 cleared`
+                          ? ` · ${shiftProgress.completedLevels.length}/12 cleared`
                           : !game.route
                             ? " · upcoming"
                             : ""}

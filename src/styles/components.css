@@ -516,6 +516,12 @@
   color: var(--secondary);
 }
 
+.chip--experimental {
+  border-color: rgba(56, 217, 255, 0.32);
+  background: rgba(56, 217, 255, 0.08);
+  color: var(--secondary);
+}
+
 .chip--danger {
   border-color: rgba(255, 82, 107, 0.3);
   background: var(--danger-soft);
@@ -787,6 +793,12 @@
   gap: 8px;
   z-index: 2;
   pointer-events: none;
+}
+
+.game-card__status-badges {
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .game-card__index {

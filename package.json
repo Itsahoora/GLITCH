@@ -1,13 +1,14 @@
 {
   "name": "glitch",
   "private": true,
-  "version": "1.0.0",
+  "version": "0.2.0-rc.1",
   "type": "module",
   "description": "GLITCH — BREAK THE RULES OF REALITY. An experimental browser gaming universe.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
+    "test": "node --test tests/*.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

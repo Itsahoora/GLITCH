@@ -1,3 +1,5 @@
+import type { Difficulty, GameMode } from "./gameModes";
+
 export type GameId = "shift" | "rewind" | "glitch-run";
 
 export type GameStatus = "playable" | "upcoming";
@@ -17,11 +19,14 @@ export interface GameMeta {
   description: string;
   genre: string;
   status: GameStatus;
+  experimental?: boolean;
   accent: GameAccent;
   engine: string;
   content: string;
   version: string;
   chamberCount?: number;
+  supportedModes?: readonly GameMode[];
+  supportedDifficulties?: readonly Difficulty[];
   features: string[];
   controls: GameControl[];
   route?: string;

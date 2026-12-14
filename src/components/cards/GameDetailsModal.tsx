@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Lock, Play } from "lucide-react";
+import { ArrowRight, Check, FlaskConical, Lock, Play } from "lucide-react";
 import type { GameMeta } from "@/types/game";
 import { useLaunchGame } from "@/hooks/useLaunchGame";
 import { usePlayerStore } from "@/store/playerStore";
@@ -76,6 +76,12 @@ export function GameDetailsModal({ game, open, onClose }: GameDetailsModalProps)
             <span className="chip">{game.genre}</span>
             <span className="chip">{game.engine}</span>
             <span className="chip">{game.content}</span>
+            {game.experimental ? (
+              <span className="chip chip--experimental">
+                <FlaskConical aria-hidden="true" />
+                Experimental
+              </span>
+            ) : null}
             <span className={`chip ${isPlayable ? "chip--playable" : "chip--upcoming"}`}>
               <span className="chip__dot" />
               {isPlayable ? "Playable now" : "Upcoming"}

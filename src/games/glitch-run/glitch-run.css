@@ -1,0 +1,251 @@
+.glitch-run-game {
+  --run-accent: var(--accent, #c8ff4d);
+  --run-cyan: #62ecff;
+  --run-violet: #9c79ff;
+  --run-ink: #05070c;
+  --run-panel: #10141d;
+  --run-muted: #9ba8b7;
+  min-height: 100vh;
+  padding: clamp(14px, 2.8vw, 32px);
+  color: #eef4fa;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgb(32 40 62 / 35%), transparent 57%),
+    var(--run-ink);
+  font-family: var(--font-body, inherit);
+}
+
+.glitch-run-topbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(1120px, 100%);
+  margin: 0 auto 18px;
+  min-height: 52px;
+}
+
+.glitch-run-brand {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.glitch-run-brand__mark {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  color: var(--run-accent);
+  background: rgb(200 255 77 / 8%);
+  border: 1px solid rgb(200 255 77 / 28%);
+  border-radius: 12px;
+}
+
+.glitch-run-brand__mark svg { width: 21px; height: 21px; }
+.glitch-run-brand strong { display: block; font-size: 13px; letter-spacing: .14em; }
+.glitch-run-brand small { display: block; margin-top: 4px; color: var(--run-muted); font: 10px/1.2 var(--font-mono, monospace); letter-spacing: .08em; }
+.glitch-run-topbar__signal { display: flex; align-items: center; gap: 9px; color: #bac6d3; font: 10px var(--font-mono, monospace); letter-spacing: .11em; }
+.glitch-run-topbar__signal i { width: 7px; height: 7px; background: var(--run-accent); border-radius: 50%; box-shadow: 0 0 12px var(--run-accent); }
+
+.glitch-run-stage {
+  position: relative;
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  overflow: hidden;
+  background: #070b13;
+  border: 1px solid rgb(135 166 198 / 22%);
+  border-radius: 18px;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 38%);
+  aspect-ratio: 16 / 9;
+}
+
+.glitch-run-canvas { display: block; width: 100%; height: 100%; object-fit: cover; }
+.glitch-run-stage.is-playing { border-color: rgb(98 236 255 / 35%); }
+
+.glitch-run-overlay {
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: 24px;
+  background: rgb(3 5 9 / 76%);
+  backdrop-filter: blur(7px);
+}
+
+.glitch-run-panel {
+  width: min(820px, 100%);
+  max-height: min(92vh, 930px);
+  overflow: auto;
+  padding: clamp(22px, 4vw, 38px);
+  background:
+    linear-gradient(135deg, rgb(98 236 255 / 5%), transparent 35%),
+    var(--run-panel);
+  border: 1px solid rgb(98 236 255 / 25%);
+  border-radius: 18px;
+  box-shadow: 0 24px 100px rgb(0 0 0 / 55%);
+  animation: run-panel-in 180ms ease-out both;
+}
+
+.glitch-run-panel__eyebrow {
+  margin-bottom: 12px;
+  color: var(--run-cyan);
+  font: 10px var(--font-mono, monospace);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.glitch-run-panel h1,
+.glitch-run-panel h2 {
+  margin: 0;
+  color: #f2f7fc;
+  font-family: var(--font-display, inherit);
+  font-size: clamp(26px, 5vw, 43px);
+  font-weight: 800;
+  letter-spacing: -.025em;
+  line-height: 1;
+}
+
+.glitch-run-panel__intro { max-width: 62ch; margin: 13px 0 22px; color: #aab6c5; font-size: 14px; line-height: 1.65; }
+
+.glitch-run-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.glitch-run-mode-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 14px 12px 12px;
+  color: inherit;
+  text-align: left;
+  background: #0b1018;
+  border: 1px solid rgb(162 183 206 / 16%);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+.glitch-run-mode-card:hover { background: #121b26; border-color: rgb(98 236 255 / 45%); transform: translateY(-2px); }
+.glitch-run-mode-card:focus-visible { outline: 2px solid var(--run-accent); outline-offset: 3px; }
+.glitch-run-mode-card.is-selected { background: rgb(98 236 255 / 8%); border-color: var(--run-cyan); box-shadow: inset 0 0 0 1px rgb(98 236 255 / 18%); }
+.glitch-run-mode-card > svg { width: 20px; height: 20px; margin-bottom: 12px; color: var(--run-cyan); }
+.glitch-run-mode-card strong { min-height: 30px; color: #f2f7fc; font-size: 11px; letter-spacing: .045em; line-height: 1.35; }
+.glitch-run-mode-card span { flex: 1; margin: 7px 0 12px; color: #a0adbb; font-size: 11px; line-height: 1.5; }
+.glitch-run-mode-card small { color: var(--run-accent); font: 9px var(--font-mono, monospace); letter-spacing: .06em; }
+
+.glitch-run-brief {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr 1fr;
+  gap: 14px;
+  margin-top: 15px;
+  padding: 15px;
+  background: rgb(4 8 13 / 56%);
+  border: 1px solid rgb(162 183 206 / 12%);
+  border-radius: 11px;
+}
+
+.glitch-run-brief span,
+.glitch-run-readouts span,
+.glitch-run-results span { display: block; color: #7e8d9f; font: 9px var(--font-mono, monospace); letter-spacing: .1em; }
+.glitch-run-brief p { margin: 7px 0 0; color: #d3dce6; font-size: 12px; line-height: 1.5; }
+
+.glitch-run-instructions { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 17px 0 0; color: #9aa8b6; font-size: 11px; }
+.glitch-run-instructions span { display: inline-flex; gap: 4px; align-items: center; }
+.glitch-run-instructions kbd,
+.glitch-run-key-hint kbd { min-width: 22px; padding: 4px 5px; color: #e6eef7; text-align: center; background: #161e29; border: 1px solid #354354; border-radius: 5px; font: 9px var(--font-mono, monospace); }
+
+.glitch-run-panel__actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 23px; }
+.glitch-run-daily-note { display: flex; gap: 8px; align-items: center; margin: 13px 0 0; color: var(--run-accent); font: 10px var(--font-mono, monospace); letter-spacing: .06em; }
+.glitch-run-daily-note svg { width: 14px; height: 14px; }
+
+.glitch-run-hud {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  left: 16px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.glitch-run-hud > div {
+  min-width: 92px;
+  padding: 9px 11px;
+  background: rgb(4 9 15 / 78%);
+  border: 1px solid rgb(165 195 223 / 20%);
+  border-radius: 9px;
+  backdrop-filter: blur(5px);
+}
+
+.glitch-run-hud span { display: block; color: #8da1b3; font: 8px var(--font-mono, monospace); letter-spacing: .1em; }
+.glitch-run-hud strong { display: block; margin-top: 4px; color: #f1f7fc; font: 700 13px var(--font-mono, monospace); white-space: nowrap; }
+
+.glitch-run-key-hint { position: absolute; right: 14px; bottom: 12px; display: flex; gap: 13px; color: #acb7c3; font-size: 10px; }
+.glitch-run-key-hint span { display: inline-flex; gap: 4px; align-items: center; }
+.glitch-run-key-hint kbd { min-width: 19px; padding: 3px; font-size: 8px; }
+.glitch-run-touch-controls { display: none; }
+
+.glitch-run-readouts,
+.glitch-run-results { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; }
+.glitch-run-results { grid-template-columns: repeat(4, 1fr); }
+.glitch-run-readouts > div,
+.glitch-run-results > div { padding: 14px; background: #0a0f17; border: 1px solid rgb(162 183 206 / 14%); border-radius: 10px; }
+.glitch-run-readouts strong,
+.glitch-run-results strong { display: block; margin-top: 8px; color: #f2f7fc; font: 700 18px var(--font-mono, monospace); }
+
+@keyframes run-panel-in { from { opacity: 0; transform: translateY(8px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+@media (max-width: 760px) {
+  .glitch-run-game { padding: 12px; }
+  .glitch-run-topbar { margin-bottom: 12px; }
+  .glitch-run-topbar__signal { display: none; }
+  .glitch-run-stage { min-height: 54vh; aspect-ratio: 4 / 3; }
+  .glitch-run-mode-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .glitch-run-mode-card { min-height: 142px; }
+  .glitch-run-brief { grid-template-columns: 1fr 1fr; }
+  .glitch-run-brief > div:nth-child(2) { grid-row: span 2; }
+  .glitch-run-hud { top: 8px; right: 8px; left: 8px; gap: 4px; }
+  .glitch-run-hud > div { min-width: 0; padding: 6px 7px; }
+  .glitch-run-hud span { font-size: 7px; }
+  .glitch-run-hud strong { font-size: 10px; }
+  .glitch-run-key-hint { display: none; }
+  .glitch-run-touch-controls { position: absolute; right: 8px; bottom: 8px; left: 8px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .glitch-run-touch-controls button { display: grid; min-height: 54px; place-items: center; color: #e7f2fa; touch-action: none; background: rgb(8 14 22 / 78%); border: 1px solid rgb(98 236 255 / 35%); border-radius: 12px; }
+  .glitch-run-touch-controls button:active { background: rgb(98 236 255 / 20%); }
+}
+
+@media (max-width: 480px) {
+  .glitch-run-brand small { font-size: 8px; }
+  .glitch-run-overlay { align-items: start; padding: 12px; }
+  .glitch-run-panel { max-height: calc(100dvh - 24px); padding: 20px 16px; }
+  .glitch-run-mode-grid { gap: 7px; }
+  .glitch-run-mode-card { min-height: 153px; padding: 11px 9px; }
+  .glitch-run-mode-card strong { min-height: 26px; font-size: 10px; }
+  .glitch-run-mode-card span { font-size: 10px; }
+  .glitch-run-brief { gap: 10px; padding: 12px; }
+  .glitch-run-brief p { font-size: 11px; }
+  .glitch-run-instructions { gap: 8px 12px; font-size: 10px; }
+  .glitch-run-readouts,
+  .glitch-run-results { grid-template-columns: repeat(2, 1fr); }
+  .glitch-run-readouts strong,
+  .glitch-run-results strong { font-size: 15px; }
+  .glitch-run-panel__actions > * { flex: 1 1 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glitch-run-panel { animation: none; }
+  .glitch-run-mode-card { transition: none; }
+}

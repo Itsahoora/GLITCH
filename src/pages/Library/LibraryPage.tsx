@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FlaskConical, Radio, Sparkles } from "lucide-react";
+import { FlaskConical, Radio } from "lucide-react";
 import { GAME_REGISTRY } from "@/games/registry";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { GameCard } from "@/components/cards/GameCard";
@@ -17,6 +17,8 @@ export function LibraryPage() {
   const [filter, setFilter] = useState<Filter>("all");
 
   const games = GAME_REGISTRY.filter((game) => filter === "all" || game.status === filter);
+  const playableCount = GAME_REGISTRY.filter((game) => game.status === "playable").length;
+  const upcomingCount = GAME_REGISTRY.filter((game) => game.status === "upcoming").length;
 
   return (
     <>
@@ -25,8 +27,8 @@ export function LibraryPage() {
           <span className="eyebrow">Experiment archive // 2026</span>
           <h1>Reality is editable</h1>
           <p>
-            Three registered experiments, each built around one broken law. SHIFT is online. REWIND and GLITCH RUN
-            are listed openly as in-development — never as playable fakes.
+            Three experiments, each built around one broken law. SHIFT bends gravity, REWIND edits time, and GLITCH RUN
+            races through unstable space.
           </p>
         </div>
         <div className="page-head__aside">
@@ -36,11 +38,13 @@ export function LibraryPage() {
           </span>
           <span className="chip chip--playable">
             <span className="chip__dot" />
-            1 playable
+            {playableCount} playable
           </span>
-          <span className="chip chip--upcoming">
-            <Radio size={11} aria-hidden="true" />2 upcoming
-          </span>
+          {upcomingCount > 0 ? (
+            <span className="chip chip--upcoming">
+              <Radio size={11} aria-hidden="true" />{upcomingCount} upcoming
+            </span>
+          ) : null}
         </div>
       </div>
 
@@ -71,16 +75,16 @@ export function LibraryPage() {
 
       <div className="library-note">
         <div className="library-note__copy">
-          <span className="eyebrow eyebrow--muted">Next transmission</span>
-          <h3>REWIND — causal buffer test</h3>
+          <span className="eyebrow eyebrow--muted">New transmissions</span>
+          <h3>Three games. Three separate rule sets.</h3>
           <p>
-            A controlled gameplay-state history, not a reversed physics engine. The next milestone adds a rewind
-            timeline, switches, and five deterministic puzzle rooms.
+            REWIND builds puzzles from recorded movement and echoes. GLITCH RUN assembles seeded obstacle patterns
+            with a fair route through every section. Each game keeps its own local records.
           </p>
         </div>
-        <span className="chip chip--upcoming">
-          <Sparkles size={11} aria-hidden="true" />
-          Milestone 03
+        <span className="chip chip--playable">
+          <span className="chip__dot" />
+          {playableCount} PLAYABLE
         </span>
       </div>
     </>
