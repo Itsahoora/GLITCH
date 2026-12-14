@@ -9,7 +9,12 @@ export type SfxName =
   | "fragment"
   | "checkpoint"
   | "denied"
-  | "achievement";
+  | "achievement"
+  | "rewind"
+  | "echo"
+  | "lane"
+  | "slide"
+  | "crash";
 
 interface VolumeState {
   master: number;
@@ -267,6 +272,24 @@ class AudioEngine {
             delay: index * 0.075,
           });
         });
+        break;
+      case "rewind":
+        this.tone({ frequency: 720, endFrequency: 120, duration: 0.26, gain: 0.065, type: "sawtooth" });
+        this.noise({ duration: 0.2, gain: 0.035, frequency: 1400 });
+        break;
+      case "echo":
+        this.tone({ frequency: 740, endFrequency: 1046, duration: 0.16, gain: 0.055, type: "triangle" });
+        this.tone({ frequency: 1046, endFrequency: 1396, duration: 0.2, gain: 0.04, type: "sine", delay: 0.08 });
+        break;
+      case "lane":
+        this.tone({ frequency: 360, endFrequency: 520, duration: 0.07, gain: 0.04, type: "triangle" });
+        break;
+      case "slide":
+        this.noise({ duration: 0.14, gain: 0.035, frequency: 700 });
+        break;
+      case "crash":
+        this.tone({ frequency: 210, endFrequency: 55, duration: 0.42, gain: 0.11, type: "sawtooth" });
+        this.noise({ duration: 0.24, gain: 0.09, frequency: 650 });
         break;
     }
   }

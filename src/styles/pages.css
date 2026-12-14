@@ -796,6 +796,12 @@
   gap: 18px;
 }
 
+.profile-launches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .game-progress {
   display: flex;
   flex-direction: column;

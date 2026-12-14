@@ -10,12 +10,34 @@ import { SettingsPage } from "@/pages/Settings/SettingsPage";
 import { NotFoundPage } from "@/pages/NotFound/NotFoundPage";
 
 const ShiftGame = lazy(() => import("@/games/shift").then((module) => ({ default: module.ShiftGame })));
+const RewindGame = lazy(() => import("@/games/rewind").then((module) => ({ default: module.RewindGame })));
+const GlitchRunGame = lazy(() => import("@/games/glitch-run").then((module) => ({ default: module.GlitchRunGame })));
 
 function ShiftRoute() {
   return (
     <AppErrorBoundary>
       <Suspense fallback={<LoadingScreen label="Initializing SHIFT simulation" />}>
         <ShiftGame />
+      </Suspense>
+    </AppErrorBoundary>
+  );
+}
+
+function RewindRoute() {
+  return (
+    <AppErrorBoundary>
+      <Suspense fallback={<LoadingScreen label="Restoring REWIND timeline" />}>
+        <RewindGame />
+      </Suspense>
+    </AppErrorBoundary>
+  );
+}
+
+function GlitchRunRoute() {
+  return (
+    <AppErrorBoundary>
+      <Suspense fallback={<LoadingScreen label="Compiling GLITCH RUN track" />}>
+        <GlitchRunGame />
       </Suspense>
     </AppErrorBoundary>
   );
@@ -32,6 +54,8 @@ export function AppRoutes() {
         <Route path="*" element={<NotFoundPage />} />
       </Route>
       <Route path="/play/shift" element={<ShiftRoute />} />
+      <Route path="/play/rewind" element={<RewindRoute />} />
+      <Route path="/play/glitch-run" element={<GlitchRunRoute />} />
     </Routes>
   );
 }

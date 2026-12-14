@@ -104,13 +104,20 @@ export function Player({ level, runId, chamberCount, paused, mode, difficulty, r
 
   useEffect(() => {
     const position = level.spawn.position;
+    const runtime = useShiftRuntime.getState();
+    runtime.setGravity(level.spawn.gravity);
+    runtime.setAlive(true);
+    bodyRef.current?.setTranslation({ x: position[0], y: position[1], z: position[2] }, true);
+    bodyRef.current?.setLinvel(ZERO, true);
+    bodyRef.current?.setAngvel(ZERO, true);
     writeTelemetry({ x: position[0], y: position[1], z: position[2] }, 0, false);
     elapsedRef.current = 0;
     pushedElapsedRef.current = 0;
     completedRef.current = false;
     deadUntilRef.current = 0;
     lastGroundedRef.current = false;
-    lastRespawnRef.current = useShiftRuntime.getState().respawnTick;
+    lastRespawnRef.current = runtime.respawnTick;
+    resetInput();
   }, [level.id, level.spawn.position, runId]);
 
   useEffect(() => {

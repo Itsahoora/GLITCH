@@ -19,6 +19,7 @@ export interface GameMeta {
   description: string;
   genre: string;
   status: GameStatus;
+  experimental?: boolean;
   accent: GameAccent;
   engine: string;
   content: string;

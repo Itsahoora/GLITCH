@@ -1,6 +1,8 @@
 import type { GameId } from "./game";
 import type { GameMode, Difficulty } from "@/types/gameModes";
 import type { ModeProgress } from "@/games/shift/types/gameModes";
+import type { RewindMode } from "@/games/rewind/types";
+import type { GlitchRunMode } from "@/games/glitch-run/types";
 
 export interface PlayerStats {
   launches: number;
@@ -24,12 +26,40 @@ export interface ShiftProgress {
 
 export interface RewindProgress {
   completedLevels: string[];
+  campaignCompletedLevels: string[];
+  bestTimes: Record<string, number>;
+  bestScores: Record<string, number>;
+  furthestUnlocked: number;
+  totalRuns: number;
+  totalDeaths: number;
+  totalFragments: number;
+  echoChallengeClears: number;
+}
+
+export interface GlitchRunRecord {
+  distance: number;
+  score: number;
 }
 
 export interface GlitchRunProgress {
   bestDistance: number;
   bestScore: number;
   totalFragments: number;
+  totalRuns: number;
+  totalDistance: number;
+  modeBestRecords: Record<GlitchRunMode, GlitchRunRecord>;
+  dailyRecords: Record<string, GlitchRunRecord>;
+}
+
+export interface RewindRunResult {
+  mode: RewindMode;
+  levelId: string;
+  levelIndex: number;
+  timeMs: number;
+  score: number;
+  deaths: number;
+  fragments: number;
+  completed: boolean;
 }
 
 export interface RecentEntry {

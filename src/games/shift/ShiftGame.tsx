@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { ShiftChamberResult } from "@/types/player";
 import type { GameMode, Difficulty, ModeRunConfig, ModeRunResult } from "./types/gameModes";
@@ -7,7 +7,6 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { usePlayerStore } from "@/store/playerStore";
 import { useSettingsStore } from "@/store/settingsStore";
 import { SHIFT_LEVELS } from "./levels/levels";
-import { ShiftCanvas } from "./components/ShiftCanvas";
 import { ShiftHUD } from "./components/ShiftHUD";
 import { BriefingScreen } from "./components/BriefingScreen";
 import { PauseMenu } from "./components/PauseMenu";
@@ -21,6 +20,10 @@ import { resetShiftRuntime, useShiftRuntime } from "./store/shiftRuntime";
 import { selectChaosModifiers } from "./types/gameModes";
 import { telemetry } from "./systems/telemetry";
 import "./styles/shift.css";
+
+const ShiftCanvas = lazy(() =>
+  import("./components/ShiftCanvas").then(({ ShiftCanvas: Canvas }) => ({ default: Canvas })),
+);
 
 type Phase = "mode-select" | "difficulty-select" | "briefing" | "playing" | "paused" | "result";
 
@@ -406,18 +409,22 @@ export function ShiftGame() {
 
   return (
     <div className={`shift ${phase === "playing" ? "is-playing" : ""}`}>
-      <ShiftCanvas
-        level={level}
-        runId={runKey}
-        chamberCount={SHIFT_LEVELS.length}
-        paused={paused}
-        quality={quality}
-        mode={mode}
-        difficulty={difficulty}
-        runConfig={runConfig}
-        onComplete={handleComplete}
-        onFailure={handleFailure}
-      />
+      {phase === "playing" || phase === "paused" || phase === "result" ? (
+        <Suspense fallback={<div className="shift-canvas-loading" role="status">Loading chamber...</div>}>
+          <ShiftCanvas
+            level={level}
+            runId={runKey}
+            chamberCount={SHIFT_LEVELS.length}
+            paused={paused}
+            quality={quality}
+            mode={mode}
+            difficulty={difficulty}
+            runConfig={runConfig}
+            onComplete={handleComplete}
+            onFailure={handleFailure}
+          />
+        </Suspense>
+      ) : null}
 
       {phase !== "briefing" && phase !== "result" && phase !== "mode-select" && phase !== "difficulty-select" ? (
         <ShiftHUD level={level} mode={mode} difficulty={difficulty} runConfig={runConfig} onPause={togglePause} onQuit={exitToLibrary} />

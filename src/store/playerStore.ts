@@ -2,8 +2,9 @@ import { create } from "zustand";
 import { z } from "zod";
 import { evaluateAchievements } from "@/lib/achievements";
 import type { GameId } from "@/types/game";
-import type { PlayerData, ShiftChamberResult } from "@/types/player";
+import type { PlayerData, RewindRunResult, ShiftChamberResult } from "@/types/player";
 import type { GameMode, Difficulty } from "@/types/gameModes";
+import type { GlitchRunMode } from "@/games/glitch-run/types";
 import type { ModeProgress } from "@/games/shift/types/gameModes";
 import { audio } from "@/services/audio";
 import { isPlainObject, loadPersisted, savePersisted } from "./persist";
@@ -15,6 +16,14 @@ export interface PlayerStore extends PlayerData {
   recordGravityShift: () => void;
   recordDeath: () => void;
   completeShiftChamber: (result: ShiftChamberResult) => void;
+  recordRewindRun: (result: RewindRunResult) => void;
+  recordGlitchRun: (result: {
+    mode: GlitchRunMode;
+    distance: number;
+    score: number;
+    fragments: number;
+    dayKey?: string;
+  }) => void;
   resetProfile: () => void;
   /** Get mode-specific progress */
   getModeProgress: (mode: GameMode) => ModeProgress;
@@ -24,7 +33,7 @@ export interface PlayerStore extends PlayerData {
 }
 
 const PLAYER_KEY = "glitch.player.v1";
-const PLAYER_VERSION = 5;
+const PLAYER_VERSION = 6;
 export const PLAYER_STORAGE_KEY = PLAYER_KEY;
 const MAX_NAME_LENGTH = 18;
 const MAX_RECENT = 4;
@@ -55,6 +64,37 @@ function createDefaultModeProgress(): ModeProgress {
     totalDeaths: 0,
     totalFragments: 0,
     cleanClears: 0,
+  };
+}
+
+function createDefaultRewindProgress(): PlayerData["rewind"] {
+  return {
+    completedLevels: [],
+    campaignCompletedLevels: [],
+    bestTimes: {},
+    bestScores: {},
+    furthestUnlocked: 0,
+    totalRuns: 0,
+    totalDeaths: 0,
+    totalFragments: 0,
+    echoChallengeClears: 0,
+  };
+}
+
+function createDefaultGlitchRunProgress(): PlayerData["glitchRun"] {
+  return {
+    bestDistance: 0,
+    bestScore: 0,
+    totalFragments: 0,
+    totalRuns: 0,
+    totalDistance: 0,
+    modeBestRecords: {
+      endless: { distance: 0, score: 0 },
+      "distance-challenge": { distance: 0, score: 0 },
+      "daily-run": { distance: 0, score: 0 },
+      hardcore: { distance: 0, score: 0 },
+    },
+    dailyRecords: {},
   };
 }
 
@@ -92,14 +132,8 @@ export function createDefaultPlayerData(): PlayerData {
       gravityShifts: 0,
     },
     shift: createDefaultShiftProgress(),
-    rewind: {
-      completedLevels: [],
-    },
-    glitchRun: {
-      bestDistance: 0,
-      bestScore: 0,
-      totalFragments: 0,
-    },
+    rewind: createDefaultRewindProgress(),
+    glitchRun: createDefaultGlitchRunProgress(),
     achievements: {},
     recent: [],
   };
@@ -152,11 +186,36 @@ const playerSchema = z.object({
   }),
   rewind: z.object({
     completedLevels: z.array(z.string()),
+    campaignCompletedLevels: z.array(z.string()).default([]),
+    bestTimes: z.record(z.string(), z.number().nonnegative()).default({}),
+    bestScores: z.record(z.string(), z.number().nonnegative()).default({}),
+    furthestUnlocked: z.number().int().min(0).default(0),
+    totalRuns: z.number().int().min(0).default(0),
+    totalDeaths: z.number().int().min(0).default(0),
+    totalFragments: z.number().int().min(0).default(0),
+    echoChallengeClears: z.number().int().min(0).default(0),
   }),
   glitchRun: z.object({
     bestDistance: z.number().min(0),
     bestScore: z.number().min(0),
     totalFragments: z.number().int().min(0),
+    totalRuns: z.number().int().min(0).default(0),
+    totalDistance: z.number().min(0).default(0),
+    modeBestRecords: z.object({
+      endless: z.object({ distance: z.number().min(0), score: z.number().min(0) }),
+      "distance-challenge": z.object({ distance: z.number().min(0), score: z.number().min(0) }),
+      "daily-run": z.object({ distance: z.number().min(0), score: z.number().min(0) }),
+      hardcore: z.object({ distance: z.number().min(0), score: z.number().min(0) }),
+    }).default({
+      endless: { distance: 0, score: 0 },
+      "distance-challenge": { distance: 0, score: 0 },
+      "daily-run": { distance: 0, score: 0 },
+      hardcore: { distance: 0, score: 0 },
+    }),
+    dailyRecords: z.record(
+      z.string(),
+      z.object({ distance: z.number().min(0), score: z.number().min(0) }),
+    ).default({}),
   }),
   achievements: z.record(z.string(), z.number()),
   recent: z
@@ -241,6 +300,16 @@ function migratePlayer(data: unknown, fromVersion: number): unknown {
         modes: existingModes,
         speedrunBestTime: typeof shift.speedrunBestTime === "number" ? shift.speedrunBestTime : 0,
       },
+    };
+  }
+
+  if (fromVersion < 6) {
+    const rewind = isPlainObject(migrated.rewind) ? migrated.rewind : {};
+    const glitchRun = isPlainObject(migrated.glitchRun) ? migrated.glitchRun : {};
+    migrated = {
+      ...migrated,
+      rewind: { ...createDefaultRewindProgress(), ...rewind },
+      glitchRun: { ...createDefaultGlitchRunProgress(), ...glitchRun },
     };
   }
 
@@ -514,6 +583,89 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
             ),
             modes: updatedModes,
             difficultyBestTimes: updatedDifficultyBestTimes,
+          },
+        };
+      });
+    },
+
+    recordRewindRun: (result) => {
+      update((current) => {
+        const key = `${result.mode}:${result.levelId}`;
+        const previousBestTime = current.rewind.bestTimes[key];
+        const previousBestScore = current.rewind.bestScores[key];
+        const isNewBestTime = result.completed && (!previousBestTime || result.timeMs < previousBestTime);
+        const isNewBestScore = result.completed && (!previousBestScore || result.score > previousBestScore);
+        const completedLevels =
+          result.completed && !current.rewind.completedLevels.includes(result.levelId)
+            ? [...current.rewind.completedLevels, result.levelId]
+            : current.rewind.completedLevels;
+        const campaignCompletedLevels =
+          result.mode === "campaign" && result.completed && !current.rewind.campaignCompletedLevels.includes(result.levelId)
+            ? [...current.rewind.campaignCompletedLevels, result.levelId]
+            : current.rewind.campaignCompletedLevels;
+        const furthestUnlocked =
+          result.mode === "campaign" && result.completed
+            ? Math.max(current.rewind.furthestUnlocked, Math.min(result.levelIndex + 1, 7))
+            : current.rewind.furthestUnlocked;
+
+        return {
+          ...current,
+          rewind: {
+            ...current.rewind,
+            completedLevels,
+            campaignCompletedLevels,
+            bestTimes: {
+              ...current.rewind.bestTimes,
+              ...(isNewBestTime ? { [key]: result.timeMs } : {}),
+            },
+            bestScores: {
+              ...current.rewind.bestScores,
+              ...(isNewBestScore ? { [key]: result.score } : {}),
+            },
+            furthestUnlocked,
+            totalRuns: current.rewind.totalRuns + 1,
+            totalDeaths: current.rewind.totalDeaths + result.deaths,
+            totalFragments: current.rewind.totalFragments + result.fragments,
+            echoChallengeClears:
+              current.rewind.echoChallengeClears +
+              (result.mode === "echo-challenge" && result.completed ? 1 : 0),
+          },
+        };
+      });
+    },
+
+    recordGlitchRun: (result) => {
+      update((current) => {
+        const oldModeBest = current.glitchRun.modeBestRecords[result.mode];
+        const oldDailyBest = result.dayKey ? current.glitchRun.dailyRecords[result.dayKey] : undefined;
+        const modeBestRecords = {
+          ...current.glitchRun.modeBestRecords,
+          [result.mode]: {
+            distance: Math.max(oldModeBest.distance, result.distance),
+            score: Math.max(oldModeBest.score, result.score),
+          },
+        };
+        const dailyRecords = result.dayKey
+          ? {
+              ...current.glitchRun.dailyRecords,
+              [result.dayKey]: {
+                distance: Math.max(oldDailyBest?.distance ?? 0, result.distance),
+                score: Math.max(oldDailyBest?.score ?? 0, result.score),
+              },
+            }
+          : current.glitchRun.dailyRecords;
+
+        return {
+          ...current,
+          glitchRun: {
+            ...current.glitchRun,
+            bestDistance: Math.max(current.glitchRun.bestDistance, result.distance),
+            bestScore: Math.max(current.glitchRun.bestScore, result.score),
+            totalFragments: current.glitchRun.totalFragments + result.fragments,
+            totalRuns: current.glitchRun.totalRuns + 1,
+            totalDistance: current.glitchRun.totalDistance + result.distance,
+            modeBestRecords,
+            dailyRecords,
           },
         };
       });

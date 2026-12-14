@@ -35,6 +35,8 @@ export function ProfilePage() {
   const createdAt = usePlayerStore((state) => state.createdAt);
   const stats = usePlayerStore((state) => state.stats);
   const shift = usePlayerStore((state) => state.shift);
+  const rewind = usePlayerStore((state) => state.rewind);
+  const glitchRun = usePlayerStore((state) => state.glitchRun);
   const achievements = usePlayerStore((state) => state.achievements);
   const recent = usePlayerStore((state) => state.recent);
   const setDisplayName = usePlayerStore((state) => state.setDisplayName);
@@ -45,6 +47,9 @@ export function ProfilePage() {
 
   const unlockedCount = Object.keys(achievements).length;
   const bestTime = Object.values(shift.bestTimes)
+    .filter((time) => time > 0)
+    .sort((a, b) => a - b)[0];
+  const rewindBestTime = Object.values(rewind.bestTimes)
     .filter((time) => time > 0)
     .sort((a, b) => a - b)[0];
 
@@ -239,12 +244,20 @@ export function ProfilePage() {
                   <TimerReset aria-hidden="true" />
                   REWIND
                 </span>
-                <span className="game-progress__value">In development</span>
+                <span className="game-progress__value">
+                  {rewind.campaignCompletedLevels.length} / 8 rooms
+                </span>
               </div>
               <div className="progress">
-                <div className="progress__fill" style={{ width: "0%" }} />
+                <div
+                  className="progress__fill"
+                  style={{ width: `${(rewind.campaignCompletedLevels.length / 8) * 100}%` }}
+                />
               </div>
-              <span className="game-progress__note">Milestone 03 · causal buffer</span>
+              <span className="game-progress__note">
+                {rewind.campaignCompletedLevels.length} / 8 rooms restored ·{" "}
+                {rewindBestTime ? `best ${formatSeconds(rewindBestTime)}` : "no clear yet"}
+              </span>
             </div>
 
             <div className="game-progress__row">
@@ -253,19 +266,30 @@ export function ProfilePage() {
                   <Gauge aria-hidden="true" />
                   GLITCH RUN
                 </span>
-                <span className="game-progress__value">In development</span>
+                <span className="game-progress__value">
+                  {glitchRun.bestDistance > 0 ? `${Math.floor(glitchRun.bestDistance).toLocaleString()} m` : "No record"}
+                </span>
               </div>
-              <div className="progress">
-                <div className="progress__fill" style={{ width: "0%" }} />
-              </div>
-              <span className="game-progress__note">Milestone 04 · procedural disruption</span>
+              <span className="game-progress__note">
+                {glitchRun.totalRuns} runs · {glitchRun.totalFragments.toLocaleString()} fragments collected
+              </span>
             </div>
           </div>
 
-          <Button variant="ghost" size="sm" onClick={() => launch(GAME_BY_ID.shift)}>
-            <Play size={13} aria-hidden="true" />
-            {shift.completedLevels.length > 0 ? "Continue SHIFT" : "Start SHIFT"}
-          </Button>
+          <div className="profile-launches">
+            <Button variant="ghost" size="sm" onClick={() => launch(GAME_BY_ID.shift)}>
+              <Play size={13} aria-hidden="true" />
+              {shift.completedLevels.length > 0 ? "Continue SHIFT" : "Start SHIFT"}
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => launch(GAME_BY_ID.rewind)}>
+              <Play size={13} aria-hidden="true" />
+              REWIND
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => launch(GAME_BY_ID["glitch-run"])}>
+              <Play size={13} aria-hidden="true" />
+              GLITCH RUN
+            </Button>
+          </div>
         </section>
 
         <section className="panel profile-panel" aria-labelledby="achievements-heading">
@@ -324,7 +348,7 @@ export function ProfilePage() {
               <Play aria-hidden="true" />
             </div>
             <h3>No recorded sessions</h3>
-            <p>Your first SHIFT launch will appear here with a timestamp.</p>
+            <p>Your first game launch will appear here with a timestamp.</p>
             <Button variant="accent" size="sm" onClick={() => launch(GAME_BY_ID.shift)}>
               <Play size={13} aria-hidden="true" />
               Launch SHIFT

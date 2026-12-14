@@ -19,6 +19,16 @@
   touch-action: none;
 }
 
+.shift-canvas-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: #06070b;
+  font: 11px var(--font-mono);
+}
+
 .shift-canvas-fallback {
   position: absolute;
   inset: 0;

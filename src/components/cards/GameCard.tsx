@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import { ChevronRight, Cpu, Lock, Play, Timer, Layers } from "lucide-react";
+import { ChevronRight, Cpu, FlaskConical, Gauge, Lock, Play, Timer, Layers } from "lucide-react";
 import type { GameMeta } from "@/types/game";
 import { useLaunchGame } from "@/hooks/useLaunchGame";
 import { usePlayerStore } from "@/store/playerStore";
@@ -22,13 +22,23 @@ export function GameCard({ game }: GameCardProps) {
   const [briefOpen, setBriefOpen] = useState(false);
   const launch = useLaunchGame();
   const shiftProgress = usePlayerStore((state) => state.shift);
+  const rewindProgress = usePlayerStore((state) => state.rewind);
+  const runnerProgress = usePlayerStore((state) => state.glitchRun);
   const isPlayable = game.status === "playable";
   const chamberCount = game.chamberCount ?? 0;
   const completed = game.id === "shift" ? shiftProgress.completedLevels.length : 0;
   const bestTime =
     game.id === "shift"
       ? Object.values(shiftProgress.bestTimes).filter((time) => time > 0).sort((a, b) => a - b)[0]
-      : undefined;
+      : game.id === "rewind"
+        ? Object.values(rewindProgress.bestTimes).filter((time) => time > 0).sort((a, b) => a - b)[0]
+        : undefined;
+  const bestDistance = game.id === "glitch-run" ? runnerProgress.bestDistance : 0;
+  const BestIcon = game.id === "glitch-run" ? Gauge : Timer;
+  const bestLabel =
+    game.id === "glitch-run"
+      ? `BEST ${bestDistance > 0 ? `${Math.floor(bestDistance).toLocaleString()} M` : "—"}`
+      : `BEST ${formatSeconds(bestTime)}`;
 
   return (
     <article
@@ -46,10 +56,18 @@ export function GameCard({ game }: GameCardProps) {
         </button>
         <div className="game-card__cover-badges">
           <span className="game-card__index mono">EXP_{game.index}</span>
-          <span className={`chip ${isPlayable ? "chip--playable" : "chip--upcoming"}`}>
-            {isPlayable ? <span className="chip__dot" /> : <Lock size={10} aria-hidden="true" />}
-            {isPlayable ? "Playable" : "Upcoming"}
-          </span>
+          <div className="game-card__status-badges">
+            {game.experimental ? (
+              <span className="chip chip--experimental">
+                <FlaskConical aria-hidden="true" />
+                Experimental
+              </span>
+            ) : null}
+            <span className={`chip ${isPlayable ? "chip--playable" : "chip--upcoming"}`}>
+              {isPlayable ? <span className="chip__dot" /> : <Lock size={10} aria-hidden="true" />}
+              {isPlayable ? "Playable" : "Upcoming"}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -86,8 +104,8 @@ export function GameCard({ game }: GameCardProps) {
           </span>
           {isPlayable ? (
             <span>
-              <Timer aria-hidden="true" />
-              BEST {formatSeconds(bestTime)}
+              <BestIcon aria-hidden="true" />
+              {bestLabel}
             </span>
           ) : (
             <span>
