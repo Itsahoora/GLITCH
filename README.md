@@ -1,129 +1,176 @@
-# GLITCH — BREAK THE RULES OF REALITY
+# GLITCH
 
-**GLITCH** is an experimental browser-based gaming platform built with React, Three.js, and Rapier Physics. It's a cyberpunk-inspired universe where gravity is a suggestion, not a law.
+### BREAK THE RULES OF REALITY
 
-## 🎮 Features
+**GLITCH** is an experimental browser gaming platform where physical rules are systems to bend, break, and master. It combines a cyberpunk game launcher with a growing collection of original, physics-driven puzzle experiences.
 
-| Feature | Status |
-| --------- | -------- |
-| **SHIFT** — Gravity-bending physics puzzle (4 chambers) | ✅ Playable |
-| **Launcher** — Home, Library, Profile, Settings pages | ✅ Complete |
-| **Design System** — #08090D, violet #A855F7, cyan #38D9FF, lime #C7FF4A | ✅ Styled |
-| **Persistence** — Zod-validated localStorage saves | ✅ Working |
-| **Responsive Layout** — Desktop and mobile support | ✅ Mobile-ready |
-| **Accessibility** — Reduced motion support | ✅ Enforced |
-| **Achievements** — 4 unlockable achievements | ✅ Tracking |
-| **Pause/Resume** — Full pause with timer freeze | ✅ Working |
-| **Checkpoints** — Per-chamber progress saving | ✅ Working |
+[![Deploy GLITCH](https://github.com/Itsahoora/GLITCH/actions/workflows/deploy.yml/badge.svg)](https://github.com/Itsahoora/GLITCH/actions/workflows/deploy.yml)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)](https://react.dev/)
+[![Three.js](https://img.shields.io/badge/Three.js-0.180-000000?logo=three.js&logoColor=white)](https://threejs.org/)
+[![Vite](https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
-## 🚀 Quick Start
+## Play
+
+**Live demo:** [Itsahoora.github.io/GLITCH](https://itsahoora.github.io/GLITCH/)
+
+```text
+GLITCH is a local-first web experience.
+No account, server, or API key is required.
+```
+
+## SHIFT
+
+The first playable experiment is **SHIFT**, a first-person gravity puzzle built on a real-time physics simulation.
+
+Rewrite the chamber. Rotate gravity in four directions, walk across walls and ceilings, cross hazardous fields, recover data fragments, and reach the exit portal.
+
+| Chamber | Codename | Objective |
+| --- | --- | --- |
+| Origin | First Inversion | Learn the four gravity states |
+| Crosswind | Broken Ground | Chain wall and ceiling transitions |
+| Vertigo | The Climb | Navigate a vertical ion-field corridor |
+| Event Horizon | Final Inversion | Combine every movement system |
+
+### Controls
+
+| Action | Keyboard | Touch |
+| --- | --- | --- |
+| Move | `W` `A` `S` `D` or arrow keys | On-screen directional controls |
+| Jump | `Space` | On-screen jump |
+| Shift gravity | `Q` | On-screen gravity control |
+| Pause | `Esc` | Pause button |
+| Restart chamber | `R` | Restart option in menu |
+
+The gravity cycle is:
+
+```text
+Down  ->  Left  ->  Up  ->  Right  ->  Down
+  0         1        2         3
+```
+
+## Experiment Roadmap
+
+| Experiment | Status | Concept |
+| --- | --- | --- |
+| **SHIFT** | `PLAYABLE` | Four-chamber gravity physics puzzle |
+| **REWIND** | `IN DESIGN` | Movement and timeline-state puzzles |
+| **GLITCH RUN** | `IN DESIGN` | Procedural three-lane arcade runner |
+
+## Platform Features
+
+- Local player profile and recent-game history
+- Zod-validated versioned saves
+- Four-chamber SHIFT campaign with checkpoints
+- Per-chamber best times and clean-clear tracking
+- Data fragments and achievement progression
+- Pause, restart, result, and chamber-selection screens
+- Low, medium, and high graphics-quality modes
+- Master, music, and effects volume controls
+- Reduced-motion and screen-shake preferences
+- Responsive desktop and touch-friendly interfaces
+
+## Technology
+
+| Area | Technology |
+| --- | --- |
+| UI | React 19, React Router 7 |
+| Language | TypeScript 5.9 |
+| 3D | Three.js 0.180, React Three Fiber 9 |
+| Physics | React Three Rapier 2.2 |
+| State | Zustand 5 |
+| Validation | Zod 4 |
+| Build | Vite 7 |
+| Icons | Lucide React |
+| Deployment | GitHub Actions + GitHub Pages |
+
+## Getting Started
+
+### Prerequisites
+
+- [Node.js](https://nodejs.org/) 22 or newer
+- npm 10 or newer
+- A modern browser with WebGL support
+
+### Installation
 
 ```bash
-# Install
-npm install
-
-# Development
+git clone https://github.com/Itsahoora/GLITCH.git
+cd GLITCH
+npm ci
 npm run dev
-
-# TypeCheck
-npm run typecheck
-
-# Build for production
-npm run build
-
-# Preview production build
-npm run preview
 ```
 
-## 📁 Project Structure
+Open the local URL printed by Vite, typically `http://localhost:5173/GLITCH/`.
 
-```
+### Available Commands
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the Vite development server |
+| `npm run typecheck` | Run the TypeScript project typecheck |
+| `npm run build` | Typecheck and create the production bundle |
+| `npm run preview` | Preview the production build locally |
+
+## Project Structure
+
+```text
 src/
-  app/              # React Router routes, App shell
-  games/shift/      # SHIFT chamber prototype
-  components/       # UI components (TouchControls, ToastHost, etc.)
-  games/shift/levels/ # Chamber definitions (4 chambers)
-  store/            # Zustand stores (persist, settings, player, toast)
-  types/            # TypeScript type definitions
-  styles/           # Design tokens and component styles
-services/           # Audio synthesis and utilities
-lib/                # Helpers (achievements, format, etc.)
+├── app/          Application shell and route configuration
+├── components/   Shared layout, UI, cards, and effects
+├── games/
+│   └── shift/    SHIFT game, levels, systems, components, and styles
+├── hooks/        Browser and launch hooks
+├── lib/          Achievements and formatting utilities
+├── pages/        Home, Library, Profile, and Settings screens
+├── services/     Audio and other runtime services
+├── store/        Zustand persistence and application state
+├── styles/       Global tokens and component styles
+└── types/        Shared game and player types
 ```
 
-## 🛠 Technologies
+## Persistence
 
-- **React 19** + **TypeScript 5.9** (strict mode)
-- **Vite 7** — Fast HMR and production builds
-- **React Three Fiber 9** — Three.js integration for React
-- **React Three Rapier 2.2** — Physics engine
-- **Zustand 5** — State management with localStorage persistence
-- **Zod 4** — Schema validation for saves
-- **React Router 7** — Client-side routing
-- **Lucide React** — Icon set
-- **Font: Space Grotesk / Inter / JetBrains Mono**
+GLITCH stores all progress locally in the browser.
 
-## 🌐 GitHub Pages Deployment
+| Storage key | Contents |
+| --- | --- |
+| `glitch.player.v1` | Profile, statistics, chamber progress, best times, fragments, and achievements |
+| `glitch.settings.v1` | Volume, graphics quality, reduced motion, and screen-shake preferences |
 
-This project is configured for GitHub Pages deployment at `username.github.io/GLITCH/`.
+Save data is checked against Zod schemas and migrated between supported player-save versions. Clearing site data will reset GLITCH progress.
 
-The Vite config sets `base: "/GLITCH/"` so asset paths are correct after deployment.
+## Deployment
 
-A GitHub Actions workflow `.github/workflows/deploy.yml` handles automatic deployment on push to `main` or `master`.
+The repository uses GitHub Pages and a Vite base path for the `/GLITCH/` subdirectory.
 
-## 💾 LocalStorage Savings
+Every push to `main` or `master` triggers `.github/workflows/deploy.yml`, which:
 
-All game progress, settings, and achievements are saved to localStorage under these keys:
+1. Checks out the repository.
+2. Installs Node.js 22.
+3. Runs `npm ci`.
+4. Runs the TypeScript typecheck.
+5. Builds the production bundle.
+6. Publishes `dist/` to GitHub Pages.
 
-- `glitch.player.v1` — Player name, stats, chamber progress, achievements
-- `glitch.settings.v1` — Volume, graphics quality, reduced motion, screen shake
+## Development Notes
 
-> **Warning**: Clearing browser data or using incompatible schema versions will reset progress. The persistence system includes migration hooks for graceful handling.
+- Run `npm run typecheck` before opening a pull request.
+- Keep new routes compatible with the `/GLITCH/` Vite base path.
+- Use the existing Zustand stores for persisted player and settings state.
+- Keep game-specific runtime code inside `src/games/<game-id>/`.
+- Preserve the global reduced-motion preference in animation and visual effects.
 
-## 🎯 SHIFT Gameplay
+## Contributing
 
-**Controls (Keyboard):**
+Contributions are welcome. Please open an issue before submitting a large gameplay or architecture change, and include reproducible steps for bugs.
 
-- **W/A/S/D** — Move (direction depends on current gravity)
-- **Space** — Jump
-- **Q** — Cycle gravity (0→1→2→3)
-- **Esc** — Pause/Resume
-- **R** — Restart chamber
+1. Fork the repository.
+2. Create a focused feature branch.
+3. Make the implementation and documentation changes.
+4. Run `npm run typecheck` and `npm run build`.
+5. Open a pull request describing the behavior and verification.
 
-**Gravity States:**
+## License
 
-- **0** — Down (-Y), move forward is W=-Z
-- **1** — Left (-X), move forward is W=+Y (climb)
-- **2** — Up (+Y), move forward is W=+Z (fall)
-- **3** — Right (+X), move forward is W=-Y (climb other wall)
-
-**Objective:** Reach the exit portal in each chamber. Chambers feature checkpoints, hazards, and fragments to collect.
-
-## 🏆 Achievements
-
-| Achievement | Unlock Condition |
-| ------------- | ------------------ |
-| **FIRST_CONTACT** | Clear your first SHIFT chamber |
-| **GRAVITY_BREAKER** | Shift gravity for the first time |
-| **CLEAN_SIGNAL** | Clear a chamber without dying |
-| **SUB_SIXTY** | Clear a chamber in under 60 seconds |
-
-## 📦 Build Artifacts
-
-- `dist/index.html` — HTML with `/GLITCH/` base prefix
-- `dist/assets/` — JS and CSS bundles with content hashes
-- `dist/favicon.svg` — Project favicon
-
-## 🛡 GitHub Actions
-
-The `.github/workflows/deploy.yml` workflow:
-
-1. Checks out the repository
-2. Installs Node.js 22
-3. Runs `npm ci` and `npm run typecheck`
-4. Builds with `npm run build`
-5. Uploads `dist/` as a GitHub Pages artifact
-6. Deploys to `github.io/GLITCH/`
-
-## 📜 License
-
-MIT — local, experimental, no account required.
+No license file is currently included in this repository. The project license should be added before distributing or reusing the source.
