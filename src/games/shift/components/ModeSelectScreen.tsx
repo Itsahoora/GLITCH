@@ -21,6 +21,18 @@ const MODE_ICONS: Record<string, typeof Timer> = {
   compass: Compass,
 };
 
+const MODE_SUMMARIES: Record<GameMode, string> = {
+  campaign: "Clear chambers in sequence and unlock the full route.",
+  "time-attack": "Beat the clock and set a personal best per chamber.",
+  precision: "Earn medals for clean, controlled runs.",
+  chaos: "Adapt to changing gravity and hazard conditions.",
+  survival: "Outlast hazards as they intensify.",
+  speedrun: "Clear all 12 chambers on one continuous clock.",
+  "one-life": "Reach the exit without checkpoints or retries.",
+  mirror: "Navigate altered movement and gravity.",
+  exploration: "Find every fragment before opening the portal.",
+};
+
 export function ModeSelectScreen({ onSelect, onExit }: ModeSelectScreenProps) {
   const [selectedMode, setSelectedMode] = useState<GameMode>("campaign");
   const modes = GAME_MODES;
@@ -85,7 +97,7 @@ export function ModeSelectScreen({ onSelect, onExit }: ModeSelectScreenProps) {
                     </div>
                     <span className="shift-mode-card__name mono">{modeDef.name}</span>
                   </div>
-                  <p className="shift-mode-card__desc">{modeDef.description}</p>
+                  <p className="shift-mode-card__desc">{MODE_SUMMARIES[modeDef.id]}</p>
                   <div className="shift-mode-card__stats">
                     {completed > 0 ? (
                       <span className="shift-mode-card__stat">
