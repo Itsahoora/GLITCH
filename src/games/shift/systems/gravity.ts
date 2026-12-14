@@ -35,8 +35,20 @@ export function requestGravityShift(): void {
   const runtime = useShiftRuntime.getState();
   if (!runtime.alive) return;
 
+  const gravityLocked = runtime.chaosModifiers.some((modifier) => modifier.type === "gravity-lock");
+  const cycle = runtime.elapsedMs % 60_000;
+  if (gravityLocked && cycle < 30_000) {
+    runtime.addShake(0.2);
+    audio.sfx("denied");
+    return;
+  }
+
   const next = nextGravity(runtime.gravity);
-  runtime.setGravity(next);
+  if (runtime.mirrorMode) {
+    runtime.setGravity(((next + 2) % 4) as GravityIndex);
+  } else {
+    runtime.setGravity(next);
+  }
   runtime.addShake(0.55);
   audio.sfx("flip");
   usePlayerStore.getState().recordGravityShift();

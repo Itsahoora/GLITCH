@@ -14,10 +14,8 @@
 
 **Live demo:** [Itsahoora.github.io/GLITCH](https://itsahoora.github.io/GLITCH/)
 
-```text
 GLITCH is a local-first web experience.
 No account, server, or API key is required.
-```
 
 ## SHIFT
 
@@ -32,7 +30,6 @@ Rewrite the chamber. Rotate gravity in four directions, walk across walls and ce
 | Vertigo | The Climb | Navigate a vertical ion-field corridor |
 | Event Horizon | Final Inversion | Combine every movement system |
 
-### Controls
 
 | Action | Keyboard | Touch |
 | --- | --- | --- |
@@ -53,7 +50,7 @@ Down  ->  Left  ->  Up  ->  Right  ->  Down
 
 | Experiment | Status | Concept |
 | --- | --- | --- |
-| **SHIFT** | `PLAYABLE` | Four-chamber gravity physics puzzle |
+| **SHIFT** | `PLAYABLE` | 12-chamber gravity physics puzzle |
 | **REWIND** | `IN DESIGN` | Movement and timeline-state puzzles |
 | **GLITCH RUN** | `IN DESIGN` | Procedural three-lane arcade runner |
 
@@ -61,7 +58,7 @@ Down  ->  Left  ->  Up  ->  Right  ->  Down
 
 - Local player profile and recent-game history
 - Zod-validated versioned saves
-- Four-chamber SHIFT campaign with checkpoints
+- 12-chamber SHIFT campaign with checkpoints
 - Per-chamber best times and clean-clear tracking
 - Data fragments and achievement progression
 - Pause, restart, result, and chamber-selection screens

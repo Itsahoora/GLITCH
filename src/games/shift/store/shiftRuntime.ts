@@ -1,12 +1,14 @@
 import { create } from "zustand";
 import type { GravityIndex } from "../systems/gravity";
 import type { ShiftLevel } from "../levels/types";
+import type { ChaosModifier } from "../types/gameModes";
 
 interface ShiftRuntimeState {
   levelId: string;
   levelName: string;
   levelIndex: number;
   elapsedMs: number;
+  totalElapsedMs: number;
   deaths: number;
   fragments: number;
   totalFragments: number;
@@ -17,8 +19,12 @@ interface ShiftRuntimeState {
   shakeTick: number;
   shakePower: number;
   respawnTick: number;
+  chaosModifiers: ChaosModifier[];
+  mirrorMode: boolean;
+  oneLifeMode: boolean;
   reset: (level: ShiftLevel) => void;
   setElapsed: (elapsedMs: number) => void;
+  setTotalElapsed: (elapsedMs: number) => void;
   addDeath: () => void;
   collectFragment: (id: string) => void;
   setGravity: (gravity: GravityIndex) => void;
@@ -26,6 +32,10 @@ interface ShiftRuntimeState {
   setCheckpoint: (checkpoint: string) => void;
   addShake: (power: number) => void;
   pulseRespawn: () => void;
+  setChaosModifiers: (modifiers: ChaosModifier[]) => void;
+  setMirrorMode: (enabled: boolean) => void;
+  setOneLifeMode: (enabled: boolean) => void;
+  resetRunClock: () => void;
 }
 
 const INITIAL = {
@@ -33,6 +43,7 @@ const INITIAL = {
   levelName: "",
   levelIndex: 0,
   elapsedMs: 0,
+  totalElapsedMs: 0,
   deaths: 0,
   fragments: 0,
   totalFragments: 0,
@@ -43,6 +54,9 @@ const INITIAL = {
   shakeTick: 0,
   shakePower: 0,
   respawnTick: 0,
+  chaosModifiers: [] as ChaosModifier[],
+  mirrorMode: false,
+  oneLifeMode: false,
 };
 
 export const useShiftRuntime = create<ShiftRuntimeState>((set) => ({
@@ -65,6 +79,10 @@ export const useShiftRuntime = create<ShiftRuntimeState>((set) => ({
     })),
 
   setElapsed: (elapsedMs) => set({ elapsedMs }),
+  setTotalElapsed: (totalElapsedMs) => set({ totalElapsedMs }),
+  setMirrorMode: (mirrorMode) => set({ mirrorMode }),
+  setOneLifeMode: (oneLifeMode) => set({ oneLifeMode }),
+  resetRunClock: () => set({ elapsedMs: 0, totalElapsedMs: 0 }),
   addDeath: () => set((state) => ({ deaths: state.deaths + 1 })),
   collectFragment: (id) =>
     set((state) =>
@@ -80,6 +98,7 @@ export const useShiftRuntime = create<ShiftRuntimeState>((set) => ({
   setCheckpoint: (checkpoint) => set({ checkpoint }),
   addShake: (power) => set((state) => ({ shakeTick: state.shakeTick + 1, shakePower: power })),
   pulseRespawn: () => set((state) => ({ respawnTick: state.respawnTick + 1 })),
+  setChaosModifiers: (chaosModifiers) => set({ chaosModifiers }),
 }));
 
 export function resetShiftRuntime(): void {

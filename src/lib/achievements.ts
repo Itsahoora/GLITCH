@@ -22,7 +22,7 @@ export interface AchievementDef {
   evaluate: (data: PlayerData) => boolean;
 }
 
-const SHIFT_CHAMBER_COUNT = 4;
+const SHIFT_CHAMBER_COUNT = 12;
 
 export const ACHIEVEMENTS: AchievementDef[] = [
   {
@@ -73,7 +73,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   {
     id: "PARALLAX",
     name: "Parallax",
-    description: "Clear all four SHIFT chambers.",
+    description: "Clear all 12 SHIFT chambers.",
     hint: "The full inversion protocol.",
     icon: "layers",
     rarity: "legendary",

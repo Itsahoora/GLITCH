@@ -11,6 +11,7 @@ import { GRAVITY_DEFS } from "../systems/gravity";
 import { consumeJump, inputState, resetInput } from "../systems/input";
 import { writeTelemetry } from "../systems/telemetry";
 import { useShiftRuntime } from "../store/shiftRuntime";
+import type { Difficulty, GameMode, ModeRunConfig } from "../types/gameModes";
 
 const PLAYER_RADIUS = 0.42;
 const CAPSULE_HALF_HEIGHT = 0.55;
@@ -56,18 +57,23 @@ interface PlayerProps {
   runId: number;
   chamberCount: number;
   paused: boolean;
+  mode: GameMode;
+  difficulty: Difficulty;
+  runConfig: ModeRunConfig | null;
   onComplete: (result: ShiftChamberResult) => void;
+  onFailure: (result: ShiftChamberResult) => void;
 }
 
 function overlapsHazard(
   position: { x: number; y: number; z: number },
   hazard: { position: [number, number, number]; size: [number, number, number] },
+  scale = 1,
 ): boolean {
   // The Rapier capsule is always upright, so its half-extents never rotate.
   return (
-    Math.abs(position.x - hazard.position[0]) < hazard.size[0] / 2 + PLAYER_RADIUS &&
-    Math.abs(position.y - hazard.position[1]) < hazard.size[1] / 2 + PLAYER_STAND_OFFSET &&
-    Math.abs(position.z - hazard.position[2]) < hazard.size[2] / 2 + PLAYER_RADIUS
+    Math.abs(position.x - hazard.position[0]) < hazard.size[0] * scale / 2 + PLAYER_RADIUS &&
+    Math.abs(position.y - hazard.position[1]) < hazard.size[1] * scale / 2 + PLAYER_STAND_OFFSET &&
+    Math.abs(position.z - hazard.position[2]) < hazard.size[2] * scale / 2 + PLAYER_RADIUS
   );
 }
 
@@ -78,7 +84,7 @@ function distanceSquared(position: { x: number; y: number; z: number }, target: 
   return dx * dx + dy * dy + dz * dz;
 }
 
-export function Player({ level, runId, chamberCount, paused, onComplete }: PlayerProps) {
+export function Player({ level, runId, chamberCount, paused, mode, difficulty, runConfig, onComplete, onFailure }: PlayerProps) {
   const bodyRef = useRef<RapierRigidBody>(null);
   const visualRef = useRef<Group>(null);
   const { world, rapier } = useRapier();
@@ -154,6 +160,11 @@ export function Player({ level, runId, chamberCount, paused, onComplete }: Playe
     const groundHit = world.castRay(ray, GROUND_RAY, true, undefined, undefined, undefined, body);
     const grounded = groundHit !== null;
     const velocity = body.linvel();
+    const modifiers = runConfig?.chaosModifiers ?? [];
+    const elapsedMs = runtime.elapsedMs;
+    const reverseControls = modifiers.some((modifier) => modifier.type === "reverse-controls");
+    const speedBoost = modifiers.some((modifier) => modifier.type === "speed-boost");
+    const heavyGravity = modifiers.some((modifier) => modifier.type === "heavy-gravity");
     if (debug) {
       debug.groundHit = grounded;
       debug.pos = { x: position.x, y: position.y, z: position.z };
@@ -171,18 +182,27 @@ export function Player({ level, runId, chamberCount, paused, onComplete }: Playe
     // walks deeper into the scene.
     const wallGravity = Math.abs(upY) < 0.5;
 
-    const forwardInput = (inputState.forward ? 1 : 0) - (inputState.back ? 1 : 0);
-    const rightInput = (inputState.right ? 1 : 0) - (inputState.left ? 1 : 0);
+    let forwardInput = (inputState.forward ? 1 : 0) - (inputState.back ? 1 : 0);
+    let rightInput = (inputState.right ? 1 : 0) - (inputState.left ? 1 : 0);
+    if (mode === "mirror") {
+      forwardInput *= -1;
+      rightInput *= -1;
+    }
+    if (reverseControls && Math.floor(elapsedMs / 20_000) % 2 === 1) {
+      forwardInput *= -1;
+      rightInput *= -1;
+    }
 
     let wishX = wallGravity ? 0 : rightInput;
     let wishY = wallGravity ? forwardInput : 0;
     let wishZ = wallGravity ? -rightInput : -forwardInput;
 
+    const moveSpeed = MOVE_SPEED * (speedBoost ? 1.4 : 1);
     const wishLength = Math.hypot(wishX, wishY, wishZ);
     if (wishLength > 0.0001) {
-      wishX = (wishX / wishLength) * MOVE_SPEED;
-      wishY = (wishY / wishLength) * MOVE_SPEED;
-      wishZ = (wishZ / wishLength) * MOVE_SPEED;
+      wishX = (wishX / wishLength) * moveSpeed;
+      wishY = (wishY / wishLength) * moveSpeed;
+      wishZ = (wishZ / wishLength) * moveSpeed;
     } else {
       wishX = 0;
       wishY = 0;
@@ -195,7 +215,7 @@ export function Player({ level, runId, chamberCount, paused, onComplete }: Playe
     planeY += (wishY - planeY) * blend;
     planeZ += (wishZ - planeZ) * blend;
 
-    let alongUpAfter = alongUp - GRAVITY_ACCEL * delta;
+    let alongUpAfter = alongUp - (heavyGravity ? GRAVITY_ACCEL * 2 : GRAVITY_ACCEL) * delta;
     if (alongUpAfter < -TERMINAL_SPEED) alongUpAfter = -TERMINAL_SPEED;
 
     const wantsJump = consumeJump();
@@ -234,6 +254,7 @@ export function Player({ level, runId, chamberCount, paused, onComplete }: Playe
       if (elapsedRef.current - pushedElapsedRef.current >= 80) {
         pushedElapsedRef.current = elapsedRef.current;
         runtime.setElapsed(Math.round(elapsedRef.current));
+        runtime.setTotalElapsed(runtime.totalElapsedMs + Math.min(delta * 1000, 80));
       }
     }
 
@@ -257,19 +278,47 @@ export function Player({ level, runId, chamberCount, paused, onComplete }: Playe
       Math.abs(position.y - bounds.center[1]) > bounds.size[1] / 2 + 4 ||
       Math.abs(position.z - bounds.center[2]) > bounds.size[2] / 2 + 4;
 
-    const hazardHit = !outside && level.hazards.some((hazard) => overlapsHazard(position, hazard));
+    const timedHazards = runConfig?.chaosModifiers?.some((modifier) => modifier.type === "timed-hazards");
+    const timedHazardSafe =
+      timedHazards && runtime.elapsedMs % 3_000 >= 1_800;
+    const survivalHazardScale =
+      mode === "survival"
+        ? Math.min(1.6, 1 + runtime.elapsedMs / 180_000)
+        : 1;
+    const hazardHit =
+      !outside &&
+      level.hazards.some((hazard) =>
+        timedHazardSafe ? false : overlapsHazard(position, hazard, survivalHazardScale),
+      );
 
     if (outside || hazardHit) {
       runtime.addDeath();
       runtime.addShake(1);
-      runtime.pulseRespawn();
       usePlayerStore.getState().recordDeath();
       audio.sfx("death");
+      if (runtime.oneLifeMode) {
+        runtime.setAlive(false);
+        onFailure({
+          levelId: level.id,
+          levelIndex: level.index,
+          chamberCount,
+          timeMs: Math.max(1, Math.round(elapsedRef.current)),
+          deaths: runtime.deaths + 1,
+          fragments: runtime.fragments,
+          totalFragments: runtime.totalFragments,
+          mode,
+          difficulty,
+          completed: false,
+        });
+        completedRef.current = true;
+        return;
+      }
+      runtime.pulseRespawn();
       deadUntilRef.current = performance.now() + 520;
       return;
     }
 
-    for (const checkpoint of level.checkpoints) {
+    for (const checkpoint of runtime.oneLifeMode ? [] : level.checkpoints) {
       if (runtime.checkpoint === checkpoint.id) continue;
       if (distanceSquared(position, checkpoint.position) < CHECKPOINT_RADIUS * CHECKPOINT_RADIUS) {
         runtime.setCheckpoint(checkpoint.id);
@@ -286,9 +335,20 @@ export function Player({ level, runId, chamberCount, paused, onComplete }: Playe
       }
     }
 
-    if (distanceSquared(position, level.portal.position) < PORTAL_RADIUS * PORTAL_RADIUS) {
+    const state = useShiftRuntime.getState();
+    const fragmentHunt =
+      mode === "exploration" ||
+      runConfig?.chaosModifiers?.some((modifier) => modifier.type === "fragment-hunt");
+    const fragmentsComplete = !fragmentHunt || state.fragments === state.totalFragments;
+    const survivalReady =
+      mode !== "survival" ||
+      elapsedRef.current >= (runConfig?.survivalTargetMs ?? 90_000);
+    if (
+      fragmentsComplete &&
+      survivalReady &&
+      distanceSquared(position, level.portal.position) < PORTAL_RADIUS * PORTAL_RADIUS
+    ) {
       completedRef.current = true;
-      const state = useShiftRuntime.getState();
       const timeMs = Math.max(1, Math.round(elapsedRef.current));
       state.setElapsed(timeMs);
       runtime.setAlive(false);
@@ -300,6 +360,9 @@ export function Player({ level, runId, chamberCount, paused, onComplete }: Playe
         timeMs,
         deaths: state.deaths,
         fragments: state.fragments,
+        totalFragments: state.totalFragments,
+        mode,
+        difficulty,
       });
     }
   });

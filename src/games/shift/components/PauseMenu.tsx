@@ -1,35 +1,89 @@
-import { ChevronRight, Home, Lock, RotateCcw, SlidersHorizontal, X } from "lucide-react";
+import { ChevronRight, Home, Lock, RotateCcw, SlidersHorizontal, X, Timer, Layers, Target, Zap, HeartPulse, Heart, FlipHorizontal2, Compass } from "lucide-react";
 import type { ShiftLevel } from "../levels/types";
 import { useShiftRuntime } from "../store/shiftRuntime";
 import { usePlayerStore } from "@/store/playerStore";
 import { formatClock } from "@/lib/format";
 import { SHIFT_LEVELS } from "../levels/levels";
+import type { GameMode, Difficulty } from "../types/gameModes";
 
 interface PauseMenuProps {
   level: ShiftLevel;
+  mode: GameMode;
+  difficulty: Difficulty;
   onResume: () => void;
   onRestart: () => void;
   onSelect: (index: number) => void;
   onExit: () => void;
 }
 
-export function PauseMenu({ level, onResume, onRestart, onSelect, onExit }: PauseMenuProps) {
+const MODE_ICONS: Record<GameMode, typeof Layers> = {
+  campaign: Layers,
+  "time-attack": Timer,
+  precision: Target,
+  chaos: Zap,
+  survival: HeartPulse,
+  speedrun: Timer,
+  "one-life": Heart,
+  mirror: FlipHorizontal2,
+  exploration: Compass,
+};
+
+const MODE_NAMES: Record<GameMode, string> = {
+  campaign: "CAMPAIGN",
+  "time-attack": "TIME ATTACK",
+  precision: "PRECISION",
+  chaos: "CHAOS",
+  survival: "SURVIVAL",
+  speedrun: "SPEEDRUN",
+  "one-life": "ONE LIFE",
+  mirror: "MIRROR",
+  exploration: "EXPLORATION",
+};
+
+function getModeAccent(mode: GameMode): "violet" | "cyan" | "lime" | "danger" {
+  switch (mode) {
+    case "campaign": return "violet";
+    case "time-attack": return "cyan";
+    case "precision": return "lime";
+    case "chaos": return "danger";
+    case "survival": return "danger";
+    case "speedrun": return "cyan";
+    case "one-life": return "danger";
+    case "mirror": return "violet";
+    case "exploration": return "lime";
+  }
+}
+
+export function PauseMenu({ level, mode, difficulty, onResume, onRestart, onSelect, onExit }: PauseMenuProps) {
   const elapsedMs = useShiftRuntime((state) => state.elapsedMs);
   const deaths = useShiftRuntime((state) => state.deaths);
   const fragments = useShiftRuntime((state) => state.fragments);
   const totalFragments = useShiftRuntime((state) => state.totalFragments);
-  const furthestUnlocked = usePlayerStore((state) => state.shift.furthestUnlocked);
+  const gravity = useShiftRuntime((state) => state.gravity);
+  const ModeIcon = MODE_ICONS[mode];
+
+  // Get mode-specific furthest unlocked
+  const modeProgress = usePlayerStore((state) => state.shift.modes[mode]);
+  const furthestModeUnlocked = modeProgress?.furthestUnlocked ?? 0;
 
   return (
     <div className="shift-overlay" role="dialog" aria-modal="true" aria-labelledby="shift-pause-title">
       <div className="shift-overlay__scan" aria-hidden="true" />
 
-      <div className="shift-card shift-card--pause">
+      <div className="shift-card shift-card--pause" style={{ "--accent-color": `var(--${getModeAccent(mode)})` } as React.CSSProperties}>
         <div className="shift-card__top">
           <span className="mono text-primary">SIMULATION SUSPENDED</span>
           <button type="button" className="shift-icon-btn" onClick={onResume} aria-label="Resume SHIFT">
             <X aria-hidden="true" />
           </button>
+        </div>
+
+        <div className="shift-pause__mode-info">
+          <ModeIcon className="shift-pause__mode-icon" aria-hidden="true" />
+          <div>
+            <span className="shift-pause__mode-name mono">{MODE_NAMES[mode]}</span>
+            <span className="shift-pause__difficulty mono text-muted">{difficulty.toUpperCase()}</span>
+          </div>
         </div>
 
         <h2 id="shift-pause-title" className="shift-card__title">
@@ -56,6 +110,10 @@ export function PauseMenu({ level, onResume, onRestart, onSelect, onExit }: Paus
               <i>/{totalFragments}</i>
             </dd>
           </div>
+          <div>
+            <dt className="mono">Gravity</dt>
+            <dd>{["DOWN", "LEFT", "UP", "RIGHT"][gravity]}</dd>
+          </div>
         </dl>
 
         <div className="shift-card__actions">
@@ -76,7 +134,7 @@ export function PauseMenu({ level, onResume, onRestart, onSelect, onExit }: Paus
           </span>
           <div className="shift-chamber-list">
             {SHIFT_LEVELS.map((entry) => {
-              const locked = entry.index > furthestUnlocked;
+              const locked = entry.index > furthestModeUnlocked;
               return (
                 <button
                   key={entry.id}

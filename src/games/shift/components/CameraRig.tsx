@@ -5,15 +5,17 @@ import type { ShiftLevel } from "../levels/types";
 import { telemetry } from "../systems/telemetry";
 import { useShiftRuntime } from "../store/shiftRuntime";
 import { useSettingsStore } from "@/store/settingsStore";
+import type { ModeRunConfig } from "../types/gameModes";
 
 const FOV = 50;
 const FOLLOW = 0.14;
 
 interface CameraRigProps {
   level: ShiftLevel;
+  runConfig: ModeRunConfig | null;
 }
 
-export function CameraRig({ level }: CameraRigProps) {
+export function CameraRig({ level, runConfig }: CameraRigProps) {
   const camera = useThree((state) => state.camera) as PerspectiveCamera;
   const size = useThree((state) => state.size);
   const screenShake = useSettingsStore((state) => state.screenShake);
@@ -46,12 +48,13 @@ export function CameraRig({ level }: CameraRigProps) {
   }, [level, size.width, size.height]);
 
   useEffect(() => {
-    camera.fov = FOV;
+    const lowVisibility = runConfig?.chaosModifiers?.some((modifier) => modifier.type === "low-visibility");
+    camera.fov = lowVisibility ? 38 : FOV;
     camera.near = 0.1;
     camera.far = 140;
     camera.up.set(0, 1, 0);
     camera.updateProjectionMatrix();
-  }, [camera]);
+  }, [camera, runConfig]);
 
   useFrame((state, delta) => {
     if (levelRef.current !== level.id) {

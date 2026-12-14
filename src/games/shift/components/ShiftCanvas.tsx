@@ -5,6 +5,8 @@ import { AdditiveBlending, BufferGeometry, Color, Float32BufferAttribute, type P
 import type { ShiftLevel } from "../levels/types";
 import type { ShiftChamberResult } from "@/types/player";
 import type { GraphicsQuality } from "@/store/settingsStore";
+import type { Difficulty, GameMode, ModeRunConfig } from "../types/gameModes";
+import { applyShiftLevelDifficulty } from "../levels/levels";
 import { useSettingsStore } from "@/store/settingsStore";
 import { Chamber } from "./Chamber";
 import { Player } from "./Player";
@@ -16,7 +18,11 @@ interface ShiftCanvasProps {
   chamberCount: number;
   paused: boolean;
   quality: GraphicsQuality;
+  mode: GameMode;
+  difficulty: Difficulty;
+  runConfig: ModeRunConfig | null;
   onComplete: (result: ShiftChamberResult) => void;
+  onFailure: (result: ShiftChamberResult) => void;
 }
 
 function DustField({ quality }: { quality: GraphicsQuality }) {
@@ -66,7 +72,11 @@ function DustField({ quality }: { quality: GraphicsQuality }) {
   );
 }
 
-export function ShiftCanvas({ level, runId, chamberCount, paused, quality, onComplete }: ShiftCanvasProps) {
+export function ShiftCanvas({ level, runId, chamberCount, paused, quality, mode, difficulty, runConfig, onComplete, onFailure }: ShiftCanvasProps) {
+  const adjustedLevel = useMemo(
+    () => applyShiftLevelDifficulty(level, difficulty),
+    [level, difficulty],
+  );
   const high = quality === "high";
   const low = quality === "low";
   const dpr: number | [number, number] = low ? 0.8 : high ? [1, 2] : [1, 1.5];
@@ -127,17 +137,22 @@ export function ShiftCanvas({ level, runId, chamberCount, paused, quality, onCom
       <DustField quality={quality} />
 
       <Physics gravity={[0, 0, 0]} paused={paused} timeStep={1 / 60} interpolate>
-        <Chamber level={level} />
+        <Chamber level={adjustedLevel} />
         <Player
-          level={level}
+          level={adjustedLevel}
           runId={runId}
           chamberCount={chamberCount}
           paused={paused}
+          mode={mode}
+          difficulty={difficulty}
+          runConfig={runConfig}
           onComplete={onComplete}
+          onFailure={onFailure}
         />
       </Physics>
 
-      <CameraRig level={level} />
+      <CameraRig level={adjustedLevel} runConfig={runConfig} />
+
     </Canvas>
   );
 }

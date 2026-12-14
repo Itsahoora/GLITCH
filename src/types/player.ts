@@ -1,4 +1,6 @@
 import type { GameId } from "./game";
+import type { GameMode, Difficulty } from "@/types/gameModes";
+import type { ModeProgress } from "@/games/shift/types/gameModes";
 
 export interface PlayerStats {
   launches: number;
@@ -13,6 +15,11 @@ export interface ShiftProgress {
   bestTimes: Record<string, number>;
   furthestUnlocked: number;
   cleanClears: number;
+  speedrunBestTime: number;
+  /** Per-mode progress tracking */
+  modes: Record<GameMode, ModeProgress>;
+  /** Per-difficulty best times for campaign */
+  difficultyBestTimes: Record<Difficulty, Record<string, number>>;
 }
 
 export interface RewindProgress {
@@ -48,4 +55,14 @@ export interface ShiftChamberResult {
   timeMs: number;
   deaths: number;
   fragments: number;
+  totalFragments?: number;
+  /** Game mode this result was achieved in */
+  mode: GameMode;
+  /** Difficulty setting */
+  difficulty: Difficulty;
+  /** Score for time-attack/precision/chaos modes */
+  score?: number;
+  /** Medal earned (precision mode) */
+  medal?: "gold" | "silver" | "bronze" | "none";
+  completed?: boolean;
 }

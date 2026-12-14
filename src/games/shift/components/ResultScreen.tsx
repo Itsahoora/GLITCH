@@ -1,11 +1,12 @@
-import { ArrowRight, Hexagon, Home, RotateCcw, Skull, Sparkles, Timer } from "lucide-react";
+import { ArrowRight, Hexagon, Home, RotateCcw, Skull, Sparkles, Timer, Award, Star, TrendingUp } from "lucide-react";
 import type { ShiftLevel } from "../levels/types";
-import type { ShiftChamberResult } from "@/types/player";
+import type { ModeRunResult } from "../types/gameModes";
 import { formatClock } from "@/lib/format";
+import type { GameMode } from "../types/gameModes";
 
 interface ResultScreenProps {
   level: ShiftLevel;
-  result: ShiftChamberResult;
+  result: ModeRunResult;
   isBest: boolean;
   previousBest: number | undefined;
   hasNext: boolean;
@@ -14,6 +15,32 @@ interface ResultScreenProps {
   onRetry: () => void;
   onExit: () => void;
 }
+
+const MODE_NAMES: Record<GameMode, string> = {
+  campaign: "CAMPAIGN",
+  "time-attack": "TIME ATTACK",
+  precision: "PRECISION",
+  chaos: "CHAOS",
+  survival: "SURVIVAL",
+  speedrun: "SPEEDRUN",
+  "one-life": "ONE LIFE",
+  mirror: "MIRROR",
+  exploration: "EXPLORATION",
+};
+
+const MEDAL_ICONS = {
+  gold: Star,
+  silver: Star,
+  bronze: Star,
+  none: Award,
+};
+
+const MEDAL_COLORS = {
+  gold: "#ffd700",
+  silver: "#c0c0c0",
+  bronze: "#cd7f32",
+  none: "#a855f7",
+};
 
 export function ResultScreen({
   level,
@@ -28,6 +55,11 @@ export function ResultScreen({
 }: ResultScreenProps) {
   const totalFragments = level.fragments.length;
   const clean = result.deaths === 0;
+  const effectiveMedal = result.medal ?? "none";
+  const MedalIcon = MEDAL_ICONS[effectiveMedal];
+  const medalColor = MEDAL_COLORS[effectiveMedal];
+  const stars = result.stars ?? (clean && result.fragments === totalFragments ? 3 : result.deaths <= 2 ? 2 : 1);
+  const failed = !result.completed;
 
   return (
     <div className="shift-overlay" role="dialog" aria-modal="true" aria-labelledby="shift-result-title">
@@ -35,19 +67,26 @@ export function ResultScreen({
 
       <div className={`shift-card shift-card--result ${campaignComplete ? "is-final" : ""}`}>
         <div className="shift-card__top">
-          <span className="mono text-accent">
-            {campaignComplete ? "CAMPAIGN COMPLETE" : "CHAMBER CLEARED"}
+          <span className="mono text-accent" style={{ "--accent-color": `var(--${getModeAccent(result.mode)})` } as React.CSSProperties}>
+            {failed ? "RUN TERMINATED" : campaignComplete ? "CAMPAIGN COMPLETE" : "CHAMBER CLEARED"}
           </span>
           <span className="mono shift-card__stamp">{level.codename}</span>
         </div>
 
         <h2 id="shift-result-title" className="shift-card__title">
-          {campaignComplete ? "INVERSION PROTOCOL COMPLETE" : "SIGNAL RECOVERED"}
+          {failed ? "ONE LIFE LOST" : campaignComplete ? "INVERSION PROTOCOL COMPLETE" : "SIGNAL RECOVERED"}
         </h2>
 
+        <div className="shift-result__mode-tag" style={{ "--accent-color": `var(--${getModeAccent(result.mode)})` } as React.CSSProperties}>
+          <span className="mono">{MODE_NAMES[result.mode]}</span>
+          <span className="mono text-muted">{result.difficulty.toUpperCase()}</span>
+        </div>
+
         <p className="shift-card__copy">
-          {campaignComplete
-            ? "All four chambers are stable. The simulation is holding — for now."
+          {failed
+            ? "The run ended on the first reset. Restart from chamber 01 to attempt it again."
+            : campaignComplete
+            ? "All 12 chambers are stable. The simulation is holding — for now."
             : `Chamber ${String(level.index + 1).padStart(2, "0")} — ${level.name} closed. The next chamber is now unlocked.`}
         </p>
 
@@ -90,9 +129,28 @@ export function ResultScreen({
               <i>/{totalFragments}</i>
             </dd>
           </div>
+          {(result.mode !== "campaign" || result.score) && (
+            <div>
+              <dt className="mono">
+                <TrendingUp aria-hidden="true" />
+                Score
+              </dt>
+              <dd className="text-accent">{(result.score ?? 0).toLocaleString()}</dd>
+            </div>
+          )}
         </dl>
 
+        {effectiveMedal !== "none" && (
+          <div className="shift-medal-display" style={{ "--medal-color": medalColor } as React.CSSProperties}>
+            <MedalIcon className="shift-medal-icon" aria-hidden="true" />
+            <span className="shift-medal-label mono">MEDAL: {effectiveMedal.toUpperCase()}</span>
+          </div>
+        )}
+
         <div className="shift-badges">
+          <span className="shift-badge shift-badge--rating" aria-label={`${stars} out of 3 stars`}>
+            <Star aria-hidden="true" /> {stars}/3
+          </span>
           {clean ? <span className="shift-badge shift-badge--clean">CLEAN CLEAR</span> : null}
           {result.fragments === totalFragments ? (
             <span className="shift-badge shift-badge--data">FULL DATA SET</span>
@@ -101,7 +159,7 @@ export function ResultScreen({
         </div>
 
         <div className="shift-card__actions">
-          {hasNext ? (
+          {hasNext && !failed ? (
             <button type="button" className="btn btn--primary btn--lg" onClick={onNext}>
               Next chamber
               <ArrowRight aria-hidden="true" />
@@ -113,7 +171,7 @@ export function ResultScreen({
             </button>
           )}
 
-          {hasNext ? (
+          {hasNext && !failed ? (
             <button type="button" className="btn btn--ghost" onClick={onRetry}>
               <RotateCcw aria-hidden="true" />
               Replay chamber
@@ -128,4 +186,18 @@ export function ResultScreen({
       </div>
     </div>
   );
+}
+
+function getModeAccent(mode: GameMode): "violet" | "cyan" | "lime" | "danger" {
+  switch (mode) {
+    case "campaign": return "violet";
+    case "time-attack": return "cyan";
+    case "precision": return "lime";
+    case "chaos": return "danger";
+    case "survival": return "danger";
+    case "speedrun": return "cyan";
+    case "one-life": return "danger";
+    case "mirror": return "violet";
+    case "exploration": return "lime";
+  }
 }
